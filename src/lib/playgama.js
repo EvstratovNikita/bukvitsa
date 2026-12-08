@@ -43,7 +43,13 @@ export async function flushSave() {
   clearTimeout(timer);
   timer = null;
   try {
-    await b().storage.set([SAVE_KEY], [JSON.stringify({ version: SAVE_VERSION, data: values })]);
+    const st = b().storage;
+    await st.set([SAVE_KEY], [JSON.stringify({ version: SAVE_VERSION, data: values })]);
+    // set у Bridge не отправляет сразу: он копит запись и шлёт её площадке через
+    // 5 с. Свой обработчик visibilitychange у Bridge срабатывает раньше нашего, когда
+    // писать ещё нечего, и iPhone успевает заморозить вкладку — последняя партия
+    // терялась. Поэтому каждую нашу пачку отправляем сразу.
+    await st.flush?.();
   } catch (e) {
     dirty = true;
     console.warn('[playgama] save failed', e);
@@ -87,6 +93,8 @@ export async function initPlaygama() {
     });
     // Сохраниться, пока страницу не закрыли.
     document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); });
+    // Safari на iPhone при закрытии вкладки не всегда шлёт visibilitychange.
+    window.addEventListener('pagehide', () => { flushSave(); });
   } catch (e) {
     console.warn('[playgama] initialize failed', e);
   }
