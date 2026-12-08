@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AchievementsModal } from './components/Achievements/Achievements.jsx';
 import { AchievementToast } from './components/Achievements/AchievementToast.jsx';
 import { NotifyAsk } from './components/Notify/NotifyAsk.jsx';
+import { LoginAsk } from './components/Notify/LoginAsk.jsx';
 import { Header } from './components/Header/Header.jsx';
 import { PetScreen } from './components/Pet/PetScreen.jsx';
 import { SettingsModal } from './components/Settings/Settings.jsx';
@@ -217,6 +218,7 @@ function GameShell() {
       <Toast />
       <AchievementToast onOpen={() => setAchOpen(true)} />
       <NotifyAsk />
+      <LoginAsk />
       <DailyReward />
       {homeOpen && (
         <StartMenu

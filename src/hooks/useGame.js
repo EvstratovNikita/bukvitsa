@@ -1135,6 +1135,7 @@ export function useGame() {
     stats: stats.stats,
     ready: stats.ready,
     adoptYandexAccount: stats.adoptYandexAccount,
+    adoptPlaygamaAccount: stats.adoptPlaygamaAccount,
     resetStats: stats.reset,
     pendingDailyReward: stats.pendingDailyReward,
     claimDailyReward: stats.claimDailyReward,

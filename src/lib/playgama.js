@@ -31,9 +31,11 @@ async function hydrate() {
     const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
     // Нечитаемое сохранение — новый игрок, а не ошибка, мешающая играть.
     values = parsed && typeof parsed.data === 'object' && parsed.data ? parsed.data : {};
+    return true;
   } catch (e) {
     console.warn('[playgama] load failed', e);
     values = {};
+    return false;
   }
 }
 
@@ -176,4 +178,31 @@ export function pgShowInterstitial() {
     ad.on(b().EVENT_NAME.INTERSTITIAL_STATE_CHANGED, onState);
     ad.showInterstitial();
   });
+}
+
+// Вход в аккаунт Playgama. Гость хранит прогресс в браузере (IndexedDB сайта
+// playgama.com), и Safari на iPhone его стирает — неделя без захода, приватная
+// вкладка, очистка истории. У вошедшего прогресс лежит на сервере площадки.
+export const pgCanLogin = () => Boolean(inited && b().player?.isAuthorizationSupported);
+export const pgIsAuthorized = () => Boolean(inited && b().player?.isAuthorized);
+export const pgPlayerName = () => (inited ? b().player?.name || null : null);
+
+// Только по нажатию игрока (требование площадки). Ответ: снимок аккаунта
+// (ключ → строка, как в pgStore) — его статистику игра сливает со своей; {} —
+// аккаунт пуст; null — вход не состоялся.
+export async function pgLogin() {
+  if (!pgCanLogin()) return null;
+  await flushSave();
+  try { await b().player.authorize(); } catch { return null; }
+  if (!pgIsAuthorized()) return null;
+  // После входа Bridge сам переключает хранилище на аккаунт. Пустой аккаунт
+  // площадка отдаёт копией гостя — тогда слияние ничего не меняет.
+  const guest = values;
+  const read = await hydrate();
+  const account = read ? values : {};
+  // Ключи гостя главнее (партия, история слов), статистику сольёт игра.
+  values = { ...account, ...guest };
+  dirty = true;
+  await flushSave();
+  return account;
 }

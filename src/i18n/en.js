@@ -678,5 +678,8 @@ export const EN = {
   // Склонения монет (utils/plural.js)
   'монета': 'coin',
   'монеты': 'coins',
-  'монет': 'coins'
+  'монет': 'coins',
+  // Вход на Playgama (components/Notify/LoginAsk.jsx)
+  'Войди, чтобы прогресс не пропал и был на всех устройствах': 'Sign in so your progress is never lost and syncs across devices',
+  'Не сейчас': 'Not now',
 };

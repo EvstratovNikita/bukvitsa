@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase.js';
 import { isYandex, openAuth, getPlayerInfo } from '../../lib/yandex.js';
-import { escAllowed, isEmbedded } from '../../lib/platform.js';
+import { escAllowed, isEmbedded, isPlaygama } from '../../lib/platform.js';
+import { pgCanLogin, pgIsAuthorized, pgPlayerName } from '../../lib/playgama.js';
+import { usePlaygamaLogin } from '../Notify/LoginAsk.jsx';
 import { hasLeaderboard } from '../../lib/leaderboard.js';
 import { ACHIEVEMENT_IDS, unclaimedAchievementIds } from '../../data/achievements.js';
 import { useGameContext } from '../../context/GameContext.jsx';
@@ -132,6 +134,7 @@ export function SideMenu({ open, onClose, onOpenShop, onOpenStats, onOpenHelp, o
 
         <nav className="menu__list">
           {isYandex && <YandexAuthRow onClose={onClose} open={open} />}
+          {isPlaygama && pgCanLogin() && <PlaygamaAuthRow onClose={onClose} />}
           {/* У каждого пункта свой цвет плитки (tint) — иначе меню читается
               как один серый список, а «премиальным» в нём выглядит только
               магазин. Палитра — в index.css, .menu-item--*. */}
@@ -228,6 +231,39 @@ function YandexAuthRow({ onClose, open }) {
       type="button"
       className="menu-item menu-item--accent menu-item--login"
       onClick={onLogin}
+      onMouseDown={(e) => e.preventDefault()}
+    >
+      <span className="menu-item__icon"><UserIcon /></span>
+      <span className="menu-item__login-body">
+        <span className="menu-item__label">{tr('Войти')}</span>
+        <span className="menu-item__login-sub">{tr('Сохранить прогресс на всех устройствах')}</span>
+      </span>
+    </button>
+  );
+}
+
+// Playgama: гость хранит прогресс в браузере (Safari на iPhone его стирает),
+// вошедший — на сервере площадки. Вход только по нажатию.
+function PlaygamaAuthRow({ onClose }) {
+  const { login, busy } = usePlaygamaLogin();
+  const [, bump] = useState(0);
+  if (pgIsAuthorized()) {
+    return (
+      <div className="menu-item menu-item--static">
+        <span className="menu-item__icon"><UserIcon /></span>
+        <span className="menu-item__label">{pgPlayerName() || tr('Аккаунт')}</span>
+      </div>
+    );
+  }
+  const onLogin = async () => {
+    if (await login()) { bump((n) => n + 1); onClose(); }
+  };
+  return (
+    <button
+      type="button"
+      className="menu-item menu-item--accent menu-item--login"
+      onClick={onLogin}
+      disabled={busy}
       onMouseDown={(e) => e.preventDefault()}
     >
       <span className="menu-item__icon"><UserIcon /></span>

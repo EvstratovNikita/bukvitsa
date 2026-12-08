@@ -57,6 +57,7 @@ import { isEmbedded } from '../lib/platform.js';
 import { useAuth } from './useAuth.js';
 import { useRemoteSync } from './useRemoteSync.js';
 import { useCloudSync } from './useCloudSync.js';
+import { mergeProgress } from '../utils/mergeProgress.js';
 
 const DEFAULT_STATS = {
   played: 0,
@@ -1227,6 +1228,12 @@ export function useStats() {
     claimAchievement,
     auth,
     // Слияние гостевого прогресса с аккаунтом после входа на Яндексе.
-    adoptYandexAccount: cloudSync.adoptAccount
+    adoptYandexAccount: cloudSync.adoptAccount,
+    // Слияние со статистикой аккаунта Playgama после входа (lib/playgama.js).
+    adoptPlaygamaAccount: (account) => {
+      let fromAccount = null;
+      try { fromAccount = JSON.parse(account?.[STORAGE_KEYS.STATS] ?? 'null'); } catch { /* пусто */ }
+      if (fromAccount) setStats((s) => mergeProgress(s, fromAccount) || s);
+    }
   };
 }
