@@ -473,3 +473,7 @@ bukvitsa.vercel.app — то есть нарушение лежало в код�
 - Что было: на iPhone (Safari) прогресс Hootword иногда обнулялся, на Android — нет.
 - Почему: у гостя «облако» Playgama — это IndexedDB `pg_game_safe_storage` на playgama.com в браузере игрока, не сервер. Сервер (`/api/v1/cloud-save`) только у вошедших. Safari стирает хранилище сайта (7 дней без захода, приватная вкладка, очистка истории) — Chrome нет. Вдобавок `bridge.storage.set` копит запись 5 с, и последняя пачка терялась при уходе со вкладки.
 - Правило: после своей пачки звать `bridge.storage.flush()`, сохранять и на `pagehide`. Для надёжности на iPhone — звать гостя войти (`bridge.player.authorize`), прогресс гостя переезжает в облако при входе.
+
+## Сборка из рабочей копии без .env.<площадка> (08.12)
+- Что было: архив Playgama из worktree `wordle-ru-en` собрался с РУССКИМ интерфейсом: `.env.playgama` (VITE_LANG=en, VITE_PLATFORM) в git не лежит (`.env.*` в .gitignore), он только в `C:\Users\nik52\wordle-ru`.
+- Правило: в новой рабочей копии сначала скопировать `.env.playgama`, `.env.gamemonetize`, `.env.telegram` из основной папки. Перед загрузкой открыть dist и проверить `document.documentElement.lang === 'en'`.
