@@ -121,7 +121,9 @@ function GameShell() {
     if (startEvent?.({ ice })) setHomeOpen(false);
   };
   const playHalloween = () => playEvent(false);
-  const playIce = evDef?.ice ? () => playEvent(true) : undefined;
+  // Вход в «Ледяную гонку» откроется вместе с её таймером (задача 9 плана).
+  const ICE_READY = false;
+  const playIce = ICE_READY && evDef?.ice ? () => playEvent(true) : undefined;
   const confirmDailyLeave = () => {
     setDailyLeaveOpen(false);
     if (dailyLeaveTo === 'event') {

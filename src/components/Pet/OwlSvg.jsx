@@ -292,8 +292,10 @@ function OwlSvgView({ className = '', equipped = {}, perch = false }) {
       if (id === 'tophat')   return <TopHat key={slot} uid={uid} />;
       if (id === 'crown')    return <Crown key={slot} uid={uid} />;
       if (id === 'hw-witchhat') return <WitchHat key={slot} uid={uid} />;
+      if (id === 'w-ushanka') return <Ushanka key={slot} uid={uid} />;
     }
     if (slot === 'brooch' && id === 'hw-pumpkin') return <PumpkinBrooch key={slot} uid={uid} />;
+    if (slot === 'brooch' && id === 'w-scarf') return <Scarf key={slot} />;
     if (slot === 'wingL' || slot === 'wingR') {
       const wp = WING_SLOT_POS[slot];
       const fit = `translate(${wp.x} ${wp.y}) scale(${WING_SLOT_SCALE}) translate(${-wp.x} ${-wp.y})`;
@@ -1316,8 +1318,114 @@ const WING_COMPS = {
   sparkle: Sparkle,
   crystal: Crystal,
   star:    Star,
-  'hw-lantern': Lantern
+  'hw-lantern': Lantern,
+  'w-mitten':  Mitten,
+  'w-garland': Garland
 };
+
+// ---------- Новый год 2027 ----------
+// Те же правила, что у хэллоуинских нарядов: без фильтров, свечение —
+// полупрозрачными кругами.
+
+// Шапка-ушанка: красный верх со снежинкой, меховой отворот и опущенные уши
+// с завязками.
+function Ushanka({ uid }) {
+  const flap = 'M 140 100 Q 122 104 122 130 Q 124 152 142 156 Q 154 142 154 106 Z';
+  return (
+    <g className="owl-deco owl-deco--w-ushanka">
+      <defs>
+        <linearGradient id={`${uid}-ush-top`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="#e2504a" />
+          <stop offset="100%" stopColor="#a3262a" />
+        </linearGradient>
+      </defs>
+      {/* Уши — левое и зеркальное правое */}
+      <g fill="#efe3d1" stroke="#b9a58a" strokeWidth="1.3" strokeLinejoin="round">
+        <path d={flap} />
+        <path d={flap} transform="translate(400 0) scale(-1 1)" />
+      </g>
+      <g stroke="#b9a58a" strokeWidth="1.2" fill="none" strokeLinecap="round">
+        <path d="M 136 154 Q 134 166 138 174" /><path d="M 264 154 Q 266 166 262 174" />
+      </g>
+      <circle cx="138" cy="177" r="4" fill="#efe3d1" stroke="#b9a58a" strokeWidth="1" />
+      <circle cx="262" cy="177" r="4" fill="#efe3d1" stroke="#b9a58a" strokeWidth="1" />
+      {/* Верх */}
+      <path d="M 148 98 Q 144 48 200 44 Q 256 48 252 98 Z" fill={`url(#${uid}-ush-top)`} stroke="#6e1418" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M 200 46 Q 196 70 200 96" stroke="rgba(0,0,0,0.2)" strokeWidth="1" fill="none" />
+      <path d="M 160 86 Q 162 64 182 54" stroke="rgba(255,255,255,0.28)" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+      {/* Меховой отворот */}
+      <rect x="132" y="86" width="136" height="24" rx="12" fill="#efe3d1" stroke="#b9a58a" strokeWidth="1.3" />
+      <g stroke="#cdbb9f" strokeWidth="1.1" fill="none" strokeLinecap="round">
+        <path d="M 146 94 q 3 4 0 8" /><path d="M 166 92 q 3 5 0 10" /><path d="M 234 92 q 3 5 0 10" /><path d="M 254 94 q 3 4 0 8" />
+      </g>
+      {/* Снежинка-кокарда */}
+      <g transform="translate(200 98)" stroke="#2a6fa8" strokeWidth="2" strokeLinecap="round">
+        <path d="M 0 -8 V 8 M -7 -4 L 7 4 M -7 4 L 7 -4" />
+      </g>
+      <circle cx="200" cy="98" r="2" fill="#ffffff" />
+    </g>
+  );
+}
+
+// Полосатый шарф: петля на шее и два конца с бахромой на груди.
+function Scarf() {
+  const red = '#d8433f';
+  return (
+    <g className="owl-deco owl-deco--w-scarf">
+      <path d="M 138 226 Q 200 252 262 226 L 266 242 Q 200 270 134 242 Z" fill={red} stroke="#7d1a1c" strokeWidth="1.3" strokeLinejoin="round" />
+      <g stroke="#ffffff" strokeWidth="4" opacity="0.9">
+        <path d="M 156 236 L 154 251" /><path d="M 182 243 L 181 258" /><path d="M 218 243 L 219 258" /><path d="M 244 236 L 246 251" />
+      </g>
+      {/* Концы */}
+      <path d="M 228 248 L 246 250 L 240 300 L 222 298 Z" fill={red} stroke="#7d1a1c" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M 244 246 L 262 244 L 264 292 L 246 294 Z" fill="#c13a37" stroke="#7d1a1c" strokeWidth="1.3" strokeLinejoin="round" />
+      <g stroke="#ffffff" strokeWidth="4" opacity="0.9">
+        <path d="M 227 266 L 244 268" /><path d="M 225 282 L 242 284" />
+        <path d="M 245 262 L 263 260" /><path d="M 246 278 L 264 276" />
+      </g>
+      <g stroke="#7d1a1c" strokeWidth="1.6" strokeLinecap="round">
+        <path d="M 224 299 v 6" /><path d="M 230 300 v 6" /><path d="M 236 300 v 6" />
+        <path d="M 248 295 v 6" /><path d="M 254 294 v 6" /><path d="M 260 293 v 6" />
+      </g>
+    </g>
+  );
+}
+
+// Варежка на крыло: красная, с белой манжетой и вышитой снежинкой.
+function Mitten({ x, y }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle r="28" fill="rgba(140, 200, 255, 0.18)" />
+      <path d="M -12 12 L -14 -6 Q -15 -22 0 -23 Q 14 -23 14 -8 L 14 12 Z" fill="#d8433f" stroke="#7d1a1c" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M 13 -2 Q 24 -6 23 4 Q 22 12 13 10" fill="#d8433f" stroke="#7d1a1c" strokeWidth="1.6" strokeLinejoin="round" />
+      <rect x="-15" y="10" width="31" height="10" rx="4" fill="#f4efe6" stroke="#b9a58a" strokeWidth="1.3" />
+      <g transform="translate(0 -7)" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round">
+        <path d="M 0 -7 V 7 M -6 -3.5 L 6 3.5 M -6 3.5 L 6 -3.5" />
+      </g>
+    </g>
+  );
+}
+
+// Огоньки гирлянды: провод дугой и пять лампочек с ореолами.
+function Garland({ x, y }) {
+  const bulbs = [
+    { cx: -22, cy: -6, c: '#ff5d5d' }, { cx: -11, cy: 4, c: '#ffd24a' }, { cx: 0, cy: 8, c: '#5cc8ff' },
+    { cx: 11, cy: 4, c: '#7be07b' }, { cx: 22, cy: -6, c: '#ff8ad8' }
+  ];
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <path d="M -28 -14 Q 0 22 28 -14" stroke="#244a2e" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      {bulbs.map((b) => (
+        <g key={b.cx}>
+          <circle cx={b.cx} cy={b.cy + 7} r="10" fill={b.c} opacity="0.22" />
+          <rect x={b.cx - 2.5} y={b.cy - 1} width="5" height="4" rx="1" fill="#244a2e" />
+          <ellipse cx={b.cx} cy={b.cy + 7} rx="4.6" ry="6.4" fill={b.c} stroke="rgba(0,0,0,0.35)" strokeWidth="0.8" />
+          <ellipse cx={b.cx - 1.4} cy={b.cy + 4.6} rx="1.2" ry="2" fill="#ffffff" opacity="0.7" />
+        </g>
+      ))}
+    </g>
+  );
+}
 
 // Inline-SVG monocle worn over the right eye. Lens + thin gold rim,
 // a small bead-cord clipping at the bottom hinting at the chain.

@@ -65,7 +65,7 @@ const RAW_DECORATIONS = [
   { id: 'w-ushanka', slot: 'head',   icon: '🧢', name: 'Шапка-ушанка',      desc: 'Главная награда зимнего ивента', bonusCoins: 3, event: 'winter' },
   { id: 'w-scarf',   slot: 'brooch', icon: '🧣', name: 'Полосатый шарф',    desc: 'Связан к самым морозам',         bonusCoins: 2, event: 'winter' },
   { id: 'w-mitten',  slot: 'wing',   icon: '🧤', name: 'Варежка на крыло',  desc: 'Тёплая, с вышитой снежинкой',    bonusCoins: 1, event: 'winter' },
-  { id: 'w-garland', slot: 'wing',   icon: '✨', name: 'Огоньки гирлянды',  desc: 'Мигают, как на праздничной ели', bonusCoins: 2, event: 'winter' }
+  { id: 'w-garland', slot: 'wing',   icon: '💡', name: 'Огоньки гирлянды',  desc: 'Мигают, как на праздничной ели', bonusCoins: 2, event: 'winter' }
 ];
 
 export const PET_DECORATIONS = RAW_DECORATIONS.map((x) => (x.price ? { ...x, price: petPrice(x.price) } : x));

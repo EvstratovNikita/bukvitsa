@@ -111,12 +111,12 @@ export function WinterHero() {
       </g>
       <circle cx="300" cy="38" r="40" fill="url(#wh-glow)" />
       <circle cx="300" cy="38" r="19" fill="url(#wh-moon)" />
-      <path d="M0 112 Q80 90 160 106 T300 98 T360 104 V150 H0 Z" fill="#cfe3f7" />
-      <path d="M0 130 Q100 114 190 126 T360 122 V150 H0 Z" fill="#eef6ff" />
-      {fir(238, 118, 0.85)}
-      {fir(282, 112, 1.15)}
-      {fir(334, 122, 0.8)}
-      {fir(204, 124, 0.55, false)}
+      <path d="M0 128 Q80 112 160 124 T300 116 T360 122 V150 H0 Z" fill="#cfe3f7" />
+      <path d="M0 140 Q100 130 190 138 T360 134 V150 H0 Z" fill="#eef6ff" />
+      {fir(238, 128, 0.85)}
+      {fir(282, 124, 1.15)}
+      {fir(334, 132, 0.8)}
+      {fir(204, 134, 0.55, false)}
       <g fill="#ffffff" opacity="0.9">
         <circle cx="60" cy="50" r="1.6" /><circle cx="120" cy="76" r="1.3" /><circle cx="178" cy="46" r="1.5" />
         <circle cx="250" cy="70" r="1.2" /><circle cx="96" cy="100" r="1.4" /><circle cx="340" cy="70" r="1.3" />

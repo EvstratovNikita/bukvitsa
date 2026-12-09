@@ -1,0 +1,239 @@
+/* ==========================================================================
+   Новогодний ивент. Разметка общая с Хэллоуином (классы .hw-*, components/Event),
+   здесь — зимние цвета поверх: [data-event="winter"] на <html> ставит App,
+   пока ивент идёт (или включён предпросмотр #winter).
+   Правила те же, что у Хэллоуина: анимируются только transform/opacity,
+   без фильтров, элементы интерфейса — ровные цвета.
+   ========================================================================== */
+
+[data-event="winter"] {
+  --hw-orange: #5cc8ff;
+  --hw-orange-2: #a9e4ff;
+  --hw-violet: #4f7dff;
+  --hw-violet-2: #9db8ff;
+  --hw-card: #10224a;
+  --hw-card-2: #16306a;
+  --hw-text: #eaf6ff;
+  --hw-dim: rgba(214, 236, 255, 0.74);
+  --hw-accent: #8fd8ff;
+  --hw-chip: rgba(92, 200, 255, 0.2);
+  --hw-chip-text: #d6efff;
+}
+[data-theme="light"][data-event="winter"] {
+  --hw-card: #eef6ff;
+  --hw-card-2: #e3efff;
+  --hw-text: #0e2a4a;
+  --hw-dim: rgba(14, 42, 74, 0.7);
+  --hw-accent: #1f6fb8;
+  --hw-chip: rgba(31, 111, 184, 0.12);
+  --hw-chip-text: #164f85;
+}
+
+/* Плашка ивента — по собственному ивенту, а не по идущему: вкладка
+   Хэллоуина в достижениях зимой остаётся тыквенной. */
+.hw-badge[data-ev="winter"] { background: #2f8a5a; box-shadow: 0 2px 6px rgba(30, 120, 80, 0.3); }
+
+/* ---------- Рамки, загадка, счётчик ---------- */
+[data-event="winter"] .hw-frame.hw-frame { border-color: rgba(143, 216, 255, 0.65); }
+[data-theme="light"][data-event="winter"] .hw-frame.hw-frame {
+  border-color: rgba(31, 111, 184, 0.45);
+  box-shadow: 0 4px 12px rgba(31, 111, 184, 0.1);
+}
+[data-event="winter"] .hw-riddle {
+  background: #12264f;
+  border-color: rgba(143, 216, 255, 0.5);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25), inset 0 0 22px rgba(92, 200, 255, 0.08);
+}
+[data-event="winter"] .hw-riddle__head { color: #8fd8ff; }
+[data-event="winter"] .hw-riddle__len { background: rgba(92, 200, 255, 0.22); color: #d6efff; }
+[data-event="winter"] .hw-riddle__text { color: #eaf6ff; }
+[data-event="winter"] .hw-riddle__hint { color: rgba(214, 236, 255, 0.75); }
+[data-theme="light"][data-event="winter"] .hw-riddle { background: #eef6ff; border-color: rgba(31, 111, 184, 0.4); box-shadow: 0 4px 14px rgba(31, 111, 184, 0.12); }
+[data-theme="light"][data-event="winter"] .hw-riddle__head { color: #1f6fb8; }
+[data-theme="light"][data-event="winter"] .hw-riddle__len { background: rgba(31, 111, 184, 0.12); color: #164f85; }
+[data-theme="light"][data-event="winter"] .hw-riddle__text { color: #0e2a4a; }
+[data-theme="light"][data-event="winter"] .hw-riddle__hint { color: rgba(14, 42, 74, 0.7); }
+[data-event="winter"] .hw-riddle__btn { background: #5cc8ff; color: #062033; }
+
+[data-event="winter"] .app--hw::before {
+  background:
+    radial-gradient(60% 40% at 50% 42%, rgba(92, 200, 255, 0.08), transparent 70%),
+    radial-gradient(120% 70% at 50% 115%, rgba(79, 125, 255, 0.2), transparent 65%);
+}
+
+[data-event="winter"] .hw-pumpkins {
+  background: #12305e;
+  border-color: rgba(143, 216, 255, 0.85);
+  color: #cdeeff;
+  box-shadow: 0 4px 14px rgba(60, 160, 255, 0.18);
+}
+[data-event="winter"] .hw-pumpkins__value { color: #eaf6ff; }
+[data-theme="light"][data-event="winter"] .hw-pumpkins { background: #e6f3ff; border-color: rgba(31, 111, 184, 0.7); color: #164f85; }
+[data-theme="light"][data-event="winter"] .hw-pumpkins__value { color: #0e2a4a; }
+
+/* ---------- Главное меню ---------- */
+[data-event="winter"] .hw-banner {
+  border-color: rgba(143, 216, 255, 0.6);
+  background: #13306a;
+  box-shadow: 0 8px 22px rgba(40, 120, 220, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+[data-event="winter"] .hw-banner__art { background: rgba(92, 200, 255, 0.2); }
+[data-event="winter"] .hw-banner__title { color: #f2faff; }
+[data-event="winter"] .hw-banner__sub { color: rgba(220, 240, 255, 0.88); }
+[data-event="winter"] .hw-banner__bar i { background: #5cc8ff; }
+[data-event="winter"] .hw-banner__go { color: #a9e4ff; }
+[data-theme="light"][data-event="winter"] .hw-banner { box-shadow: 0 8px 20px rgba(20, 70, 140, 0.22); }
+[data-event="winter"] .hw-home-glow { background: radial-gradient(closest-side, rgba(120, 200, 255, 0.24), transparent); }
+[data-theme="light"][data-event="winter"] .hw-home-glow { background: radial-gradient(closest-side, rgba(150, 210, 255, 0.35), transparent); }
+
+/* Снег над меню: два слоя точек едут вниз. Слой выше экрана на две плитки
+   и сдвигается ровно на две плитки — шов не виден. Точки — фон-картинка,
+   внутри ничего не анимируется. */
+.ev-snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ev-snow__layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -360px;
+  height: calc(100% + 360px);
+  will-change: transform;
+}
+.ev-snow__layer--far {
+  background-image:
+    radial-gradient(circle at 20px 30px, rgba(255, 255, 255, 0.55) 1.2px, transparent 1.8px),
+    radial-gradient(circle at 110px 90px, rgba(255, 255, 255, 0.5) 1px, transparent 1.6px),
+    radial-gradient(circle at 160px 150px, rgba(255, 255, 255, 0.45) 1.3px, transparent 1.9px),
+    radial-gradient(circle at 70px 160px, rgba(255, 255, 255, 0.4) 1px, transparent 1.5px);
+  background-size: 180px 180px;
+  animation: ev-snow-fall 26s linear infinite;
+}
+.ev-snow__layer--near {
+  background-image:
+    radial-gradient(circle at 40px 60px, rgba(255, 255, 255, 0.85) 2px, transparent 2.8px),
+    radial-gradient(circle at 140px 20px, rgba(255, 255, 255, 0.75) 1.6px, transparent 2.4px),
+    radial-gradient(circle at 100px 140px, rgba(255, 255, 255, 0.8) 2.2px, transparent 3px);
+  background-size: 180px 180px;
+  animation: ev-snow-fall 15s linear infinite;
+}
+[data-theme="light"] .ev-snow__layer--near {
+  background-image:
+    radial-gradient(circle at 40px 60px, rgba(120, 170, 220, 0.6) 2px, transparent 2.8px),
+    radial-gradient(circle at 140px 20px, rgba(120, 170, 220, 0.5) 1.6px, transparent 2.4px),
+    radial-gradient(circle at 100px 140px, rgba(120, 170, 220, 0.55) 2.2px, transparent 3px);
+}
+[data-theme="light"] .ev-snow__layer--far {
+  background-image:
+    radial-gradient(circle at 20px 30px, rgba(120, 170, 220, 0.45) 1.2px, transparent 1.8px),
+    radial-gradient(circle at 110px 90px, rgba(120, 170, 220, 0.4) 1px, transparent 1.6px),
+    radial-gradient(circle at 160px 150px, rgba(120, 170, 220, 0.35) 1.3px, transparent 1.9px);
+}
+@keyframes ev-snow-fall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 360px, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .ev-snow__layer { animation: none; }
+}
+
+/* ---------- Окно ивента ---------- */
+[data-event="winter"] .hw-hub__hero { box-shadow: 0 10px 26px rgba(10, 30, 70, 0.35); }
+[data-event="winter"] .hw-hub__hero-text b { color: #ffffff; }
+[data-event="winter"] .hw-hub__hero-text span { color: rgba(230, 244, 255, 0.92); }
+[data-event="winter"] .hw-hub__timer { color: #d6efff; background: rgba(6, 20, 50, 0.6); border-color: rgba(143, 216, 255, 0.4); }
+[data-event="winter"] .hw-cta { background: #5cc8ff; color: #062033; box-shadow: 0 6px 16px rgba(60, 160, 255, 0.32); }
+[data-event="winter"] .hw-cta__label small,
+[data-event="winter"] .hw-cta__go { color: rgba(6, 32, 51, 0.72); }
+.ev-cta--ice.ev-cta--ice {
+  background: #dff3ff;
+  color: #0b2b52;
+  box-shadow: 0 6px 16px rgba(60, 160, 255, 0.2), inset 0 0 0 1.5px #7fc4f2;
+}
+.ev-cta--ice .hw-cta__label small,
+.ev-cta--ice .hw-cta__go { color: rgba(11, 43, 82, 0.72); }
+[data-event="winter"] .hw-track { border-color: rgba(143, 216, 255, 0.28); }
+[data-event="winter"] .hw-track__bar { background: rgba(92, 200, 255, 0.2); }
+[data-event="winter"] .hw-track__bar span { background: #5cc8ff; }
+[data-theme="light"][data-event="winter"] .hw-step { border-color: rgba(31, 111, 184, 0.12); }
+[data-event="winter"] .hw-step--next { border-color: rgba(143, 216, 255, 0.75); background: rgba(92, 200, 255, 0.14); }
+[data-event="winter"] .hw-link { border-color: rgba(92, 200, 255, 0.4); }
+
+/* ---------- Режимы, энергия ---------- */
+[data-event="winter"] .hw-mode-card__cell:nth-child(2),
+[data-event="winter"] .hw-mode-card__cell:nth-child(4) { background: #5cc8ff; color: #062033; }
+[data-event="winter"] .hw-mode-card__cell:nth-child(5) { background: #2b3e66; }
+.ev-mode-card--ice .hw-mode-card__cell { background: #a9e4ff; color: #0b2b52; }
+.ev-mode-card--ice .hw-mode-card__cell:nth-child(1),
+.ev-mode-card--ice .hw-mode-card__cell:nth-child(3) { background: #6aaa64; color: #fff; }
+[data-event="winter"] .energy-option--hw .energy-option__icon { background: rgba(92, 200, 255, 0.18); }
+[data-event="winter"] .energy-modal .energy-option .energy-option__price.energy-option__price--hw {
+  color: #062033;
+  background: #5cc8ff;
+  box-shadow: 0 4px 12px rgba(60, 160, 255, 0.35);
+}
+
+/* ---------- Итог загадки ---------- */
+[data-event="winter"] .hw-result__fill { background: #5cc8ff; }
+[data-event="winter"] .hw-result__bar { background: rgba(92, 200, 255, 0.24); }
+[data-theme="light"][data-event="winter"] .hw-result__gain { color: #1f6fb8; }
+[data-event="winter"] .hw-reward-chip--grand { border-color: #a9e4ff; box-shadow: 0 0 0 1px rgba(169, 228, 255, 0.4), 0 6px 18px rgba(60, 160, 255, 0.3); }
+[data-event="winter"] .hw-next-btn,
+[data-event="winter"] .gameend--hw .gameend__btn.btn--primary { background: #5cc8ff; color: #062033; }
+
+/* ---------- Магазин, гардероб, достижения ---------- */
+[data-event="winter"] .shop-card__track,
+[data-event="winter"] .pet-deco__track { background: rgba(92, 200, 255, 0.12); border-color: rgba(143, 216, 255, 0.6); }
+[data-event="winter"] .pet-deco--hw .pet-deco__icon,
+[data-event="winter"] .ach-card--hw .ach-card__icon { background: rgba(92, 200, 255, 0.16); }
+.ach-tab--hw.ach-tab--active[data-ev="winter"] { background: rgba(92, 200, 255, 0.2); color: #cdeeff; box-shadow: inset 0 0 0 1px rgba(143, 216, 255, 0.6); }
+
+/* ---------- Стиль клеток «Иней» ----------
+   Не на месте — лёд (голубой вместо жёлтого: не путается с зелёным —
+   разница и по тону, и по яркости), на месте — хвоя с инеистой каймой. */
+.shop-card__preview--cells-w-frost {
+  background:
+    radial-gradient(circle at 50% 60%, rgba(120, 200, 255, 0.35), transparent 70%),
+    #0f2147;
+}
+.shop-card__preview--cells-w-frost .shop-card__preview-letter {
+  background: linear-gradient(160deg, #d8f3ff, #8fd3fb 60%, #4fa3dc);
+  color: #0b2b52;
+  border-color: #eaf8ff;
+  box-shadow: 0 0 12px rgba(120, 200, 255, 0.55), inset 0 0 8px rgba(255, 255, 255, 0.6);
+}
+body.cell-style-cells-w-frost .cell--present:not(.cell--flipping) .cell__face--front,
+body.cell-style-cells-w-frost .cell--present .cell__face--back {
+  background: linear-gradient(160deg, #d8f3ff 0%, #8fd3fb 55%, #4fa3dc 100%);
+  color: #0b2b52;
+  border-color: #eaf8ff;
+  box-shadow: 0 0 10px rgba(120, 200, 255, 0.45), inset 0 0 10px rgba(255, 255, 255, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+body.cell-style-cells-w-frost .cell--correct:not(.cell--flipping) .cell__face--front,
+body.cell-style-cells-w-frost .cell--correct .cell__face--back {
+  background: linear-gradient(160deg, #4cc48a 0%, #2b9a62 55%, #1d6e47 100%);
+  color: #fff;
+  border-color: #e6f7ff;
+  box-shadow: 0 0 0 1px rgba(230, 247, 255, 0.7), inset 0 0 8px rgba(255, 255, 255, 0.28);
+  text-shadow: 0 1px 2px rgba(5, 40, 25, 0.5);
+}
+[data-theme="light"] body.cell-style-cells-w-frost .cell--correct:not(.cell--flipping) .cell__face--front,
+[data-theme="light"] body.cell-style-cells-w-frost .cell--correct .cell__face--back {
+  border-color: #7fc4f2;
+  box-shadow: 0 0 0 1px rgba(79, 163, 220, 0.6);
+}
+body.cell-style-cells-w-frost .key--present,
+[data-theme="light"] body.cell-style-cells-w-frost .key--present {
+  background: #8fd3fb;
+  border-color: #d8f3ff;
+  color: #0b2b52;
+}
+body.cell-style-cells-w-frost .key--correct,
+[data-theme="light"] body.cell-style-cells-w-frost .key--correct {
+  background: #2b9a62;
+  border-color: #e6f7ff;
+  color: #fff;
+}
+.ach-tab--hw[data-ev="winter"]:not(.ach-tab--active) { background: rgba(92, 200, 255, 0.1); color: #bfe6ff; box-shadow: inset 0 0 0 1px rgba(143, 216, 255, 0.45); }
+[data-theme="light"] .ach-tab--hw[data-ev="winter"]:not(.ach-tab--active) { color: #164f85; box-shadow: inset 0 0 0 1px rgba(31, 111, 184, 0.35); }
+[data-theme="light"] .ach-tab--hw.ach-tab--active[data-ev="winter"] { background: #dcefff; color: #0e2a4a; box-shadow: inset 0 0 0 1px rgba(31, 111, 184, 0.55); }
+
+/* Подпись обложки поверх снега и неба — тень, чтобы читалась везде. */
+[data-event="winter"] .hw-hub__hero-text b,
+[data-event="winter"] .hw-hub__hero-text span { text-shadow: 0 1px 3px rgba(4, 16, 44, 0.85); }

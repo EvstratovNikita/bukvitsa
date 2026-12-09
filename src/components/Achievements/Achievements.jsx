@@ -64,6 +64,7 @@ export function AchievementsModal({ open, onClose }) {
                 type="button"
                 role="tab"
                 className={`ach-tab${isActive ? ' ach-tab--active' : ''}${c.event ? ' ach-tab--hw' : ''}`}
+                data-ev={c.event}
                 onClick={() => setTab(c.id)}
                 onMouseDown={(e) => e.preventDefault()}
               >
@@ -102,7 +103,7 @@ function AchCard({ ach, stats, unlocked, claimable, onClaim }) {
   const prog = getProgress(ach, stats);
   const pct = Math.min(100, Math.round((prog.current / prog.target) * 100));
   return (
-    <div className={`ach-card${unlocked ? ' ach-card--unlocked' : ''}${claimable ? ' ach-card--claim' : ''}${ach.category === 'halloween' ? ' ach-card--hw hw-frame' : ''}`}>
+    <div className={`ach-card${unlocked ? ' ach-card--unlocked' : ''}${claimable ? ' ach-card--claim' : ''}${['halloween', 'winter'].includes(ach.category) ? ' ach-card--hw hw-frame' : ''}`}>
       <div className="ach-card__icon" aria-hidden="true">{ach.icon}</div>
       <div className="ach-card__body">
         <div className="ach-card__row">
