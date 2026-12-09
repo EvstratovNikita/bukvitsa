@@ -5,7 +5,7 @@ import { useGameContext } from '../../context/GameContext.jsx';
 import { BoltIcon, CoinIcon, PlayIcon, RefreshIcon, ShareIcon } from '../icons/Icon.jsx';
 import { SHARE_BASE_URL, buildWordleShareText, lastShareError, share } from '../../lib/share.js';
 import { getDailyNumber } from '../../data/dailyWord.js';
-import { HwRoundResult } from '../Halloween/HalloweenGame.jsx';
+import { EventRoundResult } from '../Event/EventGame.jsx';
 
 // Bottom panel that swaps in for the keyboard once a round ends. Vertical
 // stack on the left (title + word + reward lines); action buttons on the
@@ -26,7 +26,7 @@ export function EndPanel() {
   if (status === GAME_STATUS.PLAYING) return null;
   const isWin = status === GAME_STATUS.WON;
   const isDaily = gameMode === 'daily';
-  const isHw = eventId === 'halloween';
+  const isHw = Boolean(eventId);
   const isAlt = !isDaily && !isHw && wordLength !== 5;
   // Alt-mode (4/6) series toward the next +1 energy refund. plays counts
   // completed rounds in the current local day; every 5 grants energy (≤3/day).
@@ -103,7 +103,7 @@ export function EndPanel() {
           {isHw && !isWin && riddle && (
             <div className="end-panel__breakdown">{riddle.riddle}</div>
           )}
-          {isHw && <HwRoundResult compact />}
+          {isHw && <EventRoundResult compact />}
           {isDaily && (
             <div className="end-panel__breakdown">
               Слово дня #{dayN} · {isWin ? `${guesses?.length || 0}/${MAX_ATTEMPTS}` : `X/${MAX_ATTEMPTS}`}

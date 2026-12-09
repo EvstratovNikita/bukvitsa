@@ -9,9 +9,9 @@ import { PetScene } from './PetScene.jsx';
 import { TrainPanel } from './TrainPanel.jsx';
 import { PET_GIFTS, GIFT_IDS, getGift } from '../../data/petGifts.js';
 import { BOND_MINUTES_PER_POINT } from '../../utils/petBond.js';
-import { halloweenActive } from '../../lib/events.js';
-import { hwStepFor } from '../../data/halloween.js';
-import { HwBadge, PumpkinIcon } from '../Halloween/HwIcons.jsx';
+import { activeEvent } from '../../lib/events.js';
+import { getEvent, stepFor } from '../../data/events/index.js';
+import { CurrencyIcon, EventBadge } from '../Event/EventIcons.jsx';
 import { Tour } from '../Tour/Tour.jsx';
 
 const HATCH_DURATION_MS = 3200;
@@ -322,7 +322,7 @@ export function PetScreen({ open, onClose, overHome = false, onHome }) {
                   coins={stats.coins || 0}
                   petLevel={lvl.level || 1}
                   onBuy={onBuyDeco}
-                  pumpkins={stats.halloween?.earned || 0}
+                  pumpkins={stats[activeEvent()?.id]?.earned || 0}
                   onEquip={(id, slotOverride) => equipDecoration(id, slotOverride)}
                   onUnequipSlot={(slot) => unequipDecorationSlot(slot)}
                 />
@@ -406,18 +406,18 @@ function FeedPanel({ hunger, treats, coins, onFeed }) {
   );
 }
 
-// Хэллоуинская коллекция (награды ленты) — отдельный блок, пока идёт
-// ивент. После ивента купленные наряды стоят в своих слотах как обычные,
-// некупленные не показываются.
-const HW_DECOS = PET_DECORATIONS.filter((d) => d.event === 'halloween');
+// Коллекция идущего ивента (награды ленты) — отдельный блок, пока он идёт.
+// После ивента полученные наряды стоят в своих слотах как обычные,
+// неполученные не показываются.
 
 function CheerPanel({ owned, equipped, coins, petLevel = 1, onBuy, onEquip, onUnequipSlot, pumpkins = 0 }) {
-  const hwOn = halloweenActive();
+  const live = activeEvent()?.id || null;
+  const def = getEvent(live);
   const bySlot = SLOTS.map((s) => ({
     slot: s,
-    items: PET_DECORATIONS.filter((d) => d.slot === s.id && (!d.event || (!hwOn && owned.includes(d.id))))
+    items: PET_DECORATIONS.filter((d) => d.slot === s.id && (!d.event || (d.event !== live && owned.includes(d.id))))
   }));
-  const hwItems = hwOn ? HW_DECOS : [];
+  const hwItems = live ? PET_DECORATIONS.filter((d) => d.event === live) : [];
 
   return (
     <div className="pet-decos">
@@ -430,7 +430,7 @@ function CheerPanel({ owned, equipped, coins, petLevel = 1, onBuy, onEquip, onUn
         <div className="pet-deco-group pet-deco-group--hw hw-frame">
           <div className="pet-deco-group__head">
             <span className="pet-deco-group__label">Награды ленты</span>
-            <HwBadge />
+            <EventBadge eventId={live} />
           </div>
           {hwItems.map((d) => {
             const isOwned = owned.includes(d.id);
@@ -448,9 +448,9 @@ function CheerPanel({ owned, equipped, coins, petLevel = 1, onBuy, onEquip, onUn
                 </span>
                 <div className="pet-deco__cta">
                   {!isOwned ? (
-                    // Не продаётся — выдаётся лентой «Ночи тыкв» на этой отметке.
-                    <span className="pet-deco__chip pet-deco__hw-need" title="Награда ленты «Ночи тыкв»">
-                      {hwStepFor(d.id)?.need} <PumpkinIcon />
+                    // Не продаётся — выдаётся лентой ивента на этой отметке.
+                    <span className="pet-deco__chip pet-deco__hw-need" title={`Награда ленты «${def?.title}»`}>
+                      {stepFor(def, d.id)?.need} <CurrencyIcon eventId={live} />
                     </span>
                   ) : isWing ? (
                     <div className="pet-deco__wing-btns">
@@ -471,7 +471,7 @@ function CheerPanel({ owned, equipped, coins, petLevel = 1, onBuy, onEquip, onUn
             );
           })}
           {hwItems.some((d) => !owned.includes(d.id)) && (
-            <p className="pet-deco-group__note">Наряды выдаёт лента наград: тыквы за «Загадки ночи». У тебя <b>{pumpkins}</b> 🎃</p>
+            <p className="pet-deco-group__note">Наряды выдаёт лента наград: {def?.ui.unit[2]} за «{def?.modeTitle}». У тебя <b>{pumpkins}</b> <CurrencyIcon eventId={live} /></p>
           )}
         </div>
       )}

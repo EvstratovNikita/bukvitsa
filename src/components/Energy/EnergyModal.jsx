@@ -13,7 +13,7 @@ import { showRewardedAd, rewardedFailText } from '../../lib/ads.js';
 import { pluralCoins } from '../../utils/plural.js';
 import { Modal } from '../Modal/Modal.jsx';
 import { BoltIcon, CoinIcon, PlayIcon } from '../icons/Icon.jsx';
-import { PumpkinIcon } from '../Halloween/HwIcons.jsx';
+import { CurrencyIcon } from '../Event/EventIcons.jsx';
 
 // Сколько энергии за день дают режимы 4/6 (серия «5 побед → +1», до 3 раз) —
 // то же правило, что в EndPanel и GameEnd.
@@ -21,9 +21,8 @@ const ALT_ENERGY_PER_DAY = 3;
 
 // onOpenModes — открыть выбор режима (App): режимы 4 и 6 букв энергию не
 // тратят и сами её приносят, так что без энергии это лучший выход из окна.
-// onPlayHalloween — только пока идёт ивент «Ночь тыкв»: загадки ночи тоже
-// не тратят энергию.
-export function EnergyModal({ onOpenModes, onPlayHalloween }) {
+// onPlayEvent — только пока идёт ивент: его загадки тоже не тратят энергию.
+export function EnergyModal({ onOpenModes, eventDef, onPlayEvent }) {
   const {
     energy,
     energyMax,
@@ -117,8 +116,8 @@ export function EnergyModal({ onOpenModes, onPlayHalloween }) {
   const altCapped = (stats?.altMode?.energyGranted || 0) >= ALT_ENERGY_PER_DAY;
   const altLeft = 5 - altPlays;
   const onModes = () => { closeEnergyModal(); onOpenModes(); };
-  const showHw = Boolean(onPlayHalloween) && energy < 1 && !eventId;
-  const onHw = () => { closeEnergyModal(); onPlayHalloween(); };
+  const showHw = Boolean(onPlayEvent && eventDef) && energy < 1 && !eventId;
+  const onHw = () => { closeEnergyModal(); onPlayEvent(); };
 
   return (
     <Modal open onClose={closeEnergyModal} title="Энергия">
@@ -191,10 +190,10 @@ export function EnergyModal({ onOpenModes, onPlayHalloween }) {
               onMouseDown={(e) => e.preventDefault()}
               disabled={adRunning}
             >
-              <span className="energy-option__icon" aria-hidden="true"><PumpkinIcon /></span>
+              <span className="energy-option__icon" aria-hidden="true"><CurrencyIcon eventId={eventDef.id} /></span>
               <span className="energy-option__body">
-                <span className="energy-option__title">Загадки ночи</span>
-                <span className="energy-option__sub">Хэллоуин · без энергии, награда — тыквы</span>
+                <span className="energy-option__title">{eventDef.modeTitle}</span>
+                <span className="energy-option__sub">{eventDef.ui.badge} · без энергии, награда — {eventDef.ui.unit[2]}</span>
               </span>
               <span className="energy-option__price energy-option__price--hw">
                 <span>Играть</span>

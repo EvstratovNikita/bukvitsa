@@ -1,12 +1,13 @@
 import { GAME_STATUS, HINT_COST, todayKey } from '../../constants/game.js';
 import { useGameContext } from '../../context/GameContext.jsx';
-import { HW_DAILY_CAP, HW_TRACK, HW_TRACK_MAX } from '../../data/halloween.js';
-import { earnedToday, nextStep, trackDone } from '../../lib/halloweenProgress.js';
+import { getEvent, trackMax } from '../../data/events/index.js';
+import { earnedToday, nextStep, trackDone } from '../../lib/eventProgress.js';
 import { plural } from '../../utils/plural.js';
 import { CoinIcon } from '../icons/Icon.jsx';
-import { PumpkinIcon, stepInfo } from './HwIcons.jsx';
+import { CurrencyIcon, stepInfo } from './EventIcons.jsx';
 
-// Куски интерфейса партии в режиме «Загадки ночи».
+// Куски интерфейса партии в режиме ивента («Загадки ночи», «Зимние загадки»).
+// Тексты и валюта — из описания ивента (data/events/*).
 
 const lettersLabel = (n) => `${n} ${plural(n, 'буква', 'буквы', 'букв')}`;
 
@@ -14,22 +15,23 @@ const lettersLabel = (n) => `${n} ${plural(n, 'буква', 'буквы', 'бу�
 // платная подсказка: сначала только «загадка спрятана» и кнопка с ценой.
 // После партии загадку показывают панели конца партии.
 export function RiddleCard() {
-  const { riddle, riddleShown, revealRiddle, wordLength, status, stats } = useGameContext();
-  if (!riddle) return null;
+  const { riddle, riddleShown, revealRiddle, wordLength, status, stats, eventId } = useGameContext();
+  const def = getEvent(eventId);
+  if (!riddle || !def) return null;
   const open = riddleShown || status !== GAME_STATUS.PLAYING;
   const cantAfford = (stats.coins || 0) < HINT_COST.RIDDLE;
   return (
     <div className={`hw-riddle${open ? '' : ' hw-riddle--closed'}`} role="note" aria-label="Загадка">
       <div className="hw-riddle__head">
-        <PumpkinIcon />
-        <span className="hw-riddle__title">Загадка ночи</span>
+        <CurrencyIcon eventId={eventId} />
+        <span className="hw-riddle__title">{def.ui.riddleTitle}</span>
         <span className="hw-riddle__len">{lettersLabel(wordLength)}</span>
       </div>
       {open ? (
         <p className="hw-riddle__text">{riddle.riddle}</p>
       ) : (
         <div className="hw-riddle__closed">
-          <span className="hw-riddle__hint">Жуткое слово спрятано. Нужна подсказка?</span>
+          <span className="hw-riddle__hint">{def.ui.hidden}</span>
           <button
             type="button"
             className="hw-riddle__btn"
@@ -48,48 +50,58 @@ export function RiddleCard() {
   );
 }
 
-// Счётчик тыкв в верхней панели вместо энергии: режим её не тратит.
-export function PumpkinBadge({ onClick }) {
+// Счётчик валюты ивента в верхней панели вместо энергии: режим её не тратит.
+export function CurrencyBadge({ eventId, onClick }) {
   const { stats } = useGameContext();
-  const n = stats.halloween?.earned || 0;
+  const def = getEvent(eventId);
+  const n = stats[eventId]?.earned || 0;
   return (
     <button
       type="button"
       className="hw-pumpkins"
       onClick={onClick}
       onMouseDown={(e) => e.preventDefault()}
-      aria-label={`Тыквы: ${n}. Открыть ленту наград`}
+      aria-label={`${cap(def?.ui.unit[1] || '')}: ${n}. Открыть ленту наград`}
       title="Лента наград"
     >
-      <PumpkinIcon />
+      <CurrencyIcon eventId={eventId} />
       <span className="hw-pumpkins__value">{n}</span>
     </button>
   );
 }
 
-// Итог загадки — для панели конца партии и окна победы: сколько тыкв,
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+// Итог загадки — для панели конца партии и окна победы: сколько валюты,
 // что открылось на ленте, сколько ещё можно собрать сегодня, что дальше.
-export function HwRoundResult({ compact = false }) {
-  const { stats, lastEvent, status } = useGameContext();
-  const hw = stats.halloween || {};
-  const earned = hw.earned || 0;
+export function EventRoundResult({ compact = false }) {
+  const { stats, lastEvent, status, eventId } = useGameContext();
+  const def = getEvent(eventId);
+  if (!def) return null;
+  const st = stats[def.id] || {};
+  const earned = st.earned || 0;
+  const max = trackMax(def);
+  const cap_ = def.dailyCap;
+  const [u1, u2, u5] = def.ui.unit;
+  const Cur = () => <CurrencyIcon eventId={def.id} />;
   const won = status === GAME_STATUS.WON;
   const gained = lastEvent?.gained || 0;
   const bonusXp = lastEvent?.bonusXp || 0;
   const opened = won ? (lastEvent?.newSteps || []) : [];
-  const today = earnedToday(hw, todayKey());
-  const capped = today >= HW_DAILY_CAP;
-  const next = nextStep(hw);
-  const prevNeed = next ? (HW_TRACK[HW_TRACK.indexOf(next) - 1]?.need || 0) : HW_TRACK_MAX;
+  const today = earnedToday(st, todayKey());
+  const capped = today >= cap_;
+  const next = nextStep(def, st);
+  const prevNeed = next ? (def.track[def.track.indexOf(next) - 1]?.need || 0) : max;
   const pct = next ? Math.round(((earned - prevNeed) / (next.need - prevNeed)) * 100) : 100;
+  const done = trackDone(def, st);
 
   return (
     <div className={`hw-result${compact ? ' hw-result--compact' : ''}`}>
       {won && gained > 0 && (
         <div className="hw-result__gain">
-          <PumpkinIcon />
+          <Cur />
           <span>+{gained}</span>
-          <small>{plural(gained, 'тыква', 'тыквы', 'тыкв')}</small>
+          <small>{plural(gained, u1, u2, u5)}</small>
         </div>
       )}
       {/* Открытые этой победой ступени. В узкой панели под полем больше одной
@@ -97,17 +109,17 @@ export function HwRoundResult({ compact = false }) {
       {compact && opened.length > 1 ? (
         <div className="hw-result__icons">
           <small>Награды ленты</small>
-          <span>{opened.map((st) => stepInfo(st).icon).join(' ')}</span>
+          <span>{opened.map((s) => stepInfo(s).icon).join(' ')}</span>
         </div>
       ) : opened.length > 0 && (
         <div className="hw-result__new">
-          {opened.map((st) => {
-            const info = stepInfo(st);
+          {opened.map((s) => {
+            const info = stepInfo(s);
             return (
-              <div key={st.id} className={`hw-reward-chip${st.grand ? ' hw-reward-chip--grand' : ''}`}>
+              <div key={s.id} className={`hw-reward-chip${s.grand ? ' hw-reward-chip--grand' : ''}`}>
                 <span className="hw-reward-chip__icon" aria-hidden="true">{info.icon}</span>
                 <span className="hw-reward-chip__text">
-                  <small>{st.grand ? 'Главная награда' : 'Награда ленты'}</small>
+                  <small>{s.grand ? 'Главная награда' : 'Награда ленты'}</small>
                   <b>{info.name}</b>
                 </span>
               </div>
@@ -117,18 +129,18 @@ export function HwRoundResult({ compact = false }) {
       )}
       {won && bonusXp > 0 && (
         <div className="hw-result__capped">
-          {trackDone(hw) ? (
-            <>Лента пройдена — вместо тыкв <b>+{bonusXp} опыта</b> Букле</>
+          {done ? (
+            <>Лента пройдена — вместо {def.ui.unitGen} <b>+{bonusXp} опыта</b> Букле</>
           ) : (
             <>
-              {gained > 0 ? 'Лимит тыкв на сегодня набран' : 'Тыквы на сегодня собраны'} — вместо них
-              {' '}<b>+{bonusXp} опыта</b> Букле. Завтра снова {HW_DAILY_CAP} 🎃
+              {gained > 0 ? `Лимит ${def.ui.unitGen} на сегодня набран` : `${cap(u5)} на сегодня собраны`} — вместо них
+              {' '}<b>+{bonusXp} опыта</b> Букле. Завтра снова {cap_} <Cur />
             </>
           )}
         </div>
       )}
-      {won && gained === 0 && !bonusXp && capped && !trackDone(hw) && (
-        <div className="hw-result__capped">Тыквы на сегодня собраны — завтра ещё {HW_DAILY_CAP}</div>
+      {won && gained === 0 && !bonusXp && capped && !done && (
+        <div className="hw-result__capped">{cap(u5)} на сегодня собраны — завтра ещё {cap_}</div>
       )}
       <div className="hw-result__track">
         <div className="hw-result__bar" aria-hidden="true">
@@ -137,8 +149,8 @@ export function HwRoundResult({ compact = false }) {
         <div className="hw-result__text">
           {next ? (
             <>
-              Ещё <b>{next.need - earned}</b> 🎃 до: {stepInfo(next).name}
-              {!compact && <> · за сегодня {today}/{HW_DAILY_CAP}</>}
+              Ещё <b>{next.need - earned}</b> <Cur /> до: {stepInfo(next).name}
+              {!compact && <> · за сегодня {today}/{cap_}</>}
             </>
           ) : (
             <>Лента пройдена — все награды ивента твои!</>

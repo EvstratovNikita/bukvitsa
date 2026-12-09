@@ -6,7 +6,8 @@ import { getPlayerInfo, inviteFriends, addToFavorites, vkSupports, launchParams 
 import { share, SHARE_BASE_URL } from '../../lib/share.js';
 import { useGameContext } from '../../context/GameContext.jsx';
 import { OwlSvg } from '../Pet/OwlSvg.jsx';
-import { HalloweenBanner, HalloweenBats } from '../Halloween/HalloweenBanner.jsx';
+import { EventBanner, EventDecor } from '../Event/EventBanner.jsx';
+import { getEvent } from '../../data/events/index.js';
 import {
   AwardIcon, BoltIcon, CoinIcon, HelpIcon, MailIcon, MoonIcon, OwlIcon,
   PlayIcon, PlusIcon, SettingsIcon, ShareIcon, ShopIcon, StarIcon, StatsIcon, SunIcon,
@@ -33,7 +34,7 @@ function lettersLabel(n) {
 
 function StartMenuView({
   onPlay, onOpenShop, onOpenPet, onOpenAchievements, onOpenLeaderboard,
-  onOpenStats, onOpenHelp, onOpenSettings, onOpenFeedback, onOpenHalloween
+  onOpenStats, onOpenHelp, onOpenSettings, onOpenFeedback, eventDef, onOpenEvent
 }) {
   const {
     stats, status, guesses, gameMode, wordLength, energy, energyMax,
@@ -81,7 +82,7 @@ function StartMenuView({
   const tries = guesses?.length || 0;
   const continuing = playing && tries > 0;
   const modeLabel = gameMode === 'daily' ? 'Слово дня'
-    : gameMode === 'halloween' ? `Загадки ночи · ${lettersLabel(wordLength || 5)}`
+    : getEvent(gameMode) ? `${getEvent(gameMode).modeTitle} · ${lettersLabel(wordLength || 5)}`
     : `Обычная игра · ${lettersLabel(wordLength || 5)}`;
   const playSub = !playing
     ? 'Партия сыграна — впереди новое слово'
@@ -118,9 +119,9 @@ function StartMenuView({
         <i className="home__stars" />
         <i className="home__glow home__glow--a" />
         <i className="home__glow home__glow--b" />
-        {/* Ивент «Ночь тыкв»: тыквенный отсвет и летучие мыши. */}
-        {onOpenHalloween && <i className="hw-home-glow" />}
-        {onOpenHalloween && <HalloweenBats />}
+        {/* Идущий ивент: отсвет и украшение (мыши у Хэллоуина, снег зимой). */}
+        {onOpenEvent && eventDef && <i className="hw-home-glow" />}
+        {onOpenEvent && eventDef && <EventDecor def={eventDef} />}
       </div>
 
       <div className="home__inner">
@@ -203,9 +204,9 @@ function StartMenuView({
           </button>
         </div>
 
-        {onOpenHalloween && (
+        {onOpenEvent && eventDef && (
           <div className="home__event" style={{ '--d': 4 }}>
-            <HalloweenBanner onOpen={onOpenHalloween} />
+            <EventBanner def={eventDef} onOpen={onOpenEvent} />
           </div>
         )}
 

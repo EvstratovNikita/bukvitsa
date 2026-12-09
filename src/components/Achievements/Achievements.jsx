@@ -8,8 +8,9 @@ import {
   unlockedCountIn,
   visibleAchievementCategories
 } from '../../data/achievements.js';
-import { HwBadge } from '../Halloween/HwIcons.jsx';
-import { halloweenActive } from '../../lib/events.js';
+import { EventBadge } from '../Event/EventIcons.jsx';
+import { eventActive } from '../../lib/events.js';
+import { getEvent } from '../../data/events/index.js';
 import { useGameContext } from '../../context/GameContext.jsx';
 import { Modal } from '../Modal/Modal.jsx';
 import { CoinIcon } from '../icons/Icon.jsx';
@@ -75,10 +76,10 @@ export function AchievementsModal({ open, onClose }) {
         </div>
 
         <div className="ach-list">
-          {tab === 'halloween' && (
+          {getEvent(tab) && (
             <div className="ach-hw-note">
-              <HwBadge till={halloweenActive()} />
-              <span>Награды ивента «Ночь тыкв» — только в Хэллоуин</span>
+              <EventBadge eventId={tab} till={eventActive(tab)} />
+              <span>Достижения ивента «{getEvent(tab).title}» — только пока он идёт</span>
             </div>
           )}
           {items.map((a) => (

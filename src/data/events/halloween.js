@@ -109,6 +109,18 @@ export const HALLOWEEN_EVENT = {
   dailyCap: HW_DAILY_CAP,
   capXpPerUnit: HW_CAP_XP_PER_PUMPKIN,
   unitsFor: (attempts) => (attempts <= 2 ? 3 : attempts <= 4 ? 2 : 1),
+  // Тексты и оформление интерфейса (components/Event/*).
+  ui: {
+    badge: 'Хэллоуин',
+    unit: ['тыква', 'тыквы', 'тыкв'],
+    unitGen: 'тыкв',            // «вместо тыкв», «лимит тыкв»
+    riddleTitle: 'Загадка ночи',
+    hidden: 'Жуткое слово спрятано. Нужна подсказка?',
+    tagline: 'Отгадывай жуткие слова, собирай тыквы и наряжай Буклю',
+    modeDesc: 'Жуткие слова по загадкам. Тыквы за победы — наряды для Букли.',
+    sample: 'ТЫКВА',
+    decor: 'bats'
+  },
   legacy: {
     pumpkins: true,
     steps: {

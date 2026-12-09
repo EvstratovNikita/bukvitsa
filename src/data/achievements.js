@@ -1,5 +1,5 @@
 import { isEmbedded } from '../lib/platform.js';
-import { halloweenActive } from '../lib/events.js';
+import { eventActive } from '../lib/events.js';
 import { HW_TRACK } from './halloween.js';
 
 // Achievements catalog. Each entry is a pure descriptor — no state, no
@@ -337,7 +337,7 @@ export const getAchievement = (id) => ACHIEVEMENTS.find((a) => a.id === id);
 // недостижимыми целями).
 export function visibleAchievementCategories(stats) {
   const unlocked = new Set(stats?.unlockedAchievements || []);
-  return ACHIEVEMENT_CATEGORIES.filter((c) => !c.event || halloweenActive()
+  return ACHIEVEMENT_CATEGORIES.filter((c) => !c.event || eventActive(c.event)
     || (ACHIEVEMENTS_BY_CATEGORY[c.id] || []).some((a) => unlocked.has(a.id)));
 }
 

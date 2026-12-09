@@ -1,7 +1,8 @@
 import { Modal } from '../Modal/Modal.jsx';
 import { useGameContext } from '../../context/GameContext.jsx';
 import { BoltIcon } from '../icons/Icon.jsx';
-import { HwBadge, PumpkinIcon } from '../Halloween/HwIcons.jsx';
+import { CurrencyIcon, EventBadge } from '../Event/EventIcons.jsx';
+import { IceIcon } from '../Event/EventModal.jsx';
 
 const MODES = [
   {
@@ -24,11 +25,12 @@ const MODES = [
 // mode (capped at 3 per day).
 // onPicked — выбор сделан (а не окно просто закрыли): главное меню VK по нему
 // уходит, и игрок сразу попадает на поле с новой партией.
-// onPlayHalloween — есть только пока идёт ивент «Ночь тыкв»: карточка
-// «Загадки ночи» первой, в ивентовом оформлении.
-export function GameModesModal({ open, onClose, onPicked, onPlayHalloween }) {
-  const { setGameLength, wordLength, eventId, exitEvent } = useGameContext();
-  const inHw = eventId === 'halloween';
+// onPlayEvent — есть только пока идёт ивент: карточка его режима первой,
+// в ивентовом оформлении; onPlayIce — «Ледяная гонка» зимнего ивента.
+export function GameModesModal({ open, onClose, onPicked, eventDef, onPlayEvent, onPlayIce }) {
+  const { setGameLength, wordLength, eventId, ice, exitEvent } = useGameContext();
+  const inHw = Boolean(eventId);
+  const def = eventDef;
 
   const onPick = (length) => {
     setGameLength(length);
@@ -64,28 +66,52 @@ export function GameModesModal({ open, onClose, onPicked, onPlayHalloween }) {
           </button>
         )}
 
-        {onPlayHalloween && (inHw ? (
+        {onPlayEvent && def && (inHw && !ice ? (
           <div className="mode-now hw-frame hw-mode-now">
-            <span className="mode-now__title"><PumpkinIcon /> Загадки ночи</span>
+            <span className="mode-now__title"><CurrencyIcon eventId={def.id} /> {def.modeTitle}</span>
             <span className="mode-now__badge">Сейчас играешь</span>
           </div>
         ) : (
           <button
             type="button"
             className="hw-mode-card hw-frame"
-            onClick={onPlayHalloween}
+            onClick={onPlayEvent}
             onMouseDown={(e) => e.preventDefault()}
           >
             <span className="hw-mode-card__top">
-              <span className="hw-mode-card__title">Загадки ночи</span>
-              <HwBadge />
+              <span className="hw-mode-card__title">{def.modeTitle}</span>
+              <EventBadge eventId={def.id} />
             </span>
-            <span className="hw-mode-card__desc">
-              Жуткие слова по загадкам. Тыквы за победы — наряды для Букли.
-            </span>
+            <span className="hw-mode-card__desc">{def.ui.modeDesc}</span>
             <span className="hw-mode-card__foot">
               <span className="hw-mode-card__sample" aria-hidden="true">
-                {[...'ТЫКВА'].map((ch, i) => <span key={i} className="hw-mode-card__cell">{ch}</span>)}
+                {[...def.ui.sample].map((ch, i) => <span key={i} className="hw-mode-card__cell">{ch}</span>)}
+              </span>
+              <span className="mode-card__free"><BoltIcon /><span>бесплатно</span></span>
+            </span>
+          </button>
+        ))}
+
+        {onPlayIce && def?.ice && (inHw && ice ? (
+          <div className="mode-now hw-frame hw-mode-now">
+            <span className="mode-now__title"><IceIcon /> {def.iceTitle}</span>
+            <span className="mode-now__badge">Сейчас играешь</span>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="hw-mode-card hw-frame ev-mode-card--ice"
+            onClick={onPlayIce}
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            <span className="hw-mode-card__top">
+              <span className="hw-mode-card__title">{def.iceTitle}</span>
+              <EventBadge eventId={def.id} />
+            </span>
+            <span className="hw-mode-card__desc">{def.ui.iceDesc}</span>
+            <span className="hw-mode-card__foot">
+              <span className="hw-mode-card__sample" aria-hidden="true">
+                {[...'ЛЕДОК'].map((ch, i) => <span key={i} className="hw-mode-card__cell">{ch}</span>)}
               </span>
               <span className="mode-card__free"><BoltIcon /><span>бесплатно</span></span>
             </span>

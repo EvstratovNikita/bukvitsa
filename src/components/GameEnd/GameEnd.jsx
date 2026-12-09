@@ -4,7 +4,7 @@ import { useGameContext } from '../../context/GameContext.jsx';
 import { BoltIcon, CloseIcon, CoinIcon, CrownIcon, PlayIcon, RefreshIcon, SadIcon, ShareIcon } from '../icons/Icon.jsx';
 import { SHARE_BASE_URL, buildWordleShareText, lastShareError, share } from '../../lib/share.js';
 import { getDailyNumber } from '../../data/dailyWord.js';
-import { HwRoundResult } from '../Halloween/HalloweenGame.jsx';
+import { EventRoundResult } from '../Event/EventGame.jsx';
 
 const CONFETTI_PALETTE = ['#f7c948', '#ffd864', '#6c8cff', '#b388ff', '#e9ecf3'];
 // В загадках ночи — тыквенно-лиловое конфетти.
@@ -60,7 +60,7 @@ export function GameEnd() {
   // В Слове дня «бонус» — это вторая половина удвоенной награды; в обычной
   // игре раскладка приходит готовой, вычитать ничего не нужно.
   const bonus = Math.max(0, (lastEarned || 0) - (lastEarnedBase || 0));
-  const isHw = eventId === 'halloween';
+  const isHw = Boolean(eventId);
   const isAlt = gameMode !== 'daily' && !isHw && wordLength !== 5;
   const altPlays = (stats?.altMode?.plays || 0) % 5;
   const altGranted = stats?.altMode?.energyGranted || 0;
@@ -170,7 +170,7 @@ export function GameEnd() {
           </div>
         )}
 
-        {isHw && <HwRoundResult />}
+        {isHw && <EventRoundResult />}
 
         {!isHw && isWin && streak >= 2 && (
           <div className="gameend__streak">

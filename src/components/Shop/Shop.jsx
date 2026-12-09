@@ -4,9 +4,9 @@ import { boostRunning, formatDuration } from '../../constants/game.js';
 import { useGameContext } from '../../context/GameContext.jsx';
 import { Modal } from '../Modal/Modal.jsx';
 import { CoinIcon, ShopIcon } from '../icons/Icon.jsx';
-import { halloweenActive } from '../../lib/events.js';
-import { hwStepFor } from '../../data/halloween.js';
-import { HwBadge, PumpkinIcon } from '../Halloween/HwIcons.jsx';
+import { activeEvent, eventActive } from '../../lib/events.js';
+import { getEvent, stepFor } from '../../data/events/index.js';
+import { CurrencyIcon, EventBadge } from '../Event/EventIcons.jsx';
 
 const BOOST_EMOJI = {
   'boost-double': '×2',
@@ -73,7 +73,7 @@ const ERROR_LABEL = {
   already_owned: 'Уже куплено',
   already_active: 'Бонус ещё работает',
   unknown_item: 'Товар не найден',
-  not_enough: 'Не хватает тыкв',
+  not_enough: 'Награда ещё не открыта',
   closed: 'Ивент закончился'
 };
 
@@ -81,14 +81,18 @@ const ERROR_LABEL = {
 // купил. Некупленный после ивента не показывается.
 function visibleInShop(item, inventory) {
   if (!item.event) return true;
-  return halloweenActive() || inventory.includes(item.id);
+  return eventActive(item.event) || inventory.includes(item.id);
 }
 
 // Во время ивента его товары — первыми и в ивентовом оформлении. После —
 // купленные встают в конец своей категории обычными карточками.
 function orderForShop(list) {
-  if (halloweenActive()) return list;
-  return [...list.filter((i) => !i.event), ...list.filter((i) => i.event)];
+  const live = activeEvent()?.id;
+  return [
+    ...list.filter((i) => live && i.event === live),
+    ...list.filter((i) => !i.event),
+    ...list.filter((i) => i.event && i.event !== live)
+  ];
 }
 
 export function Shop({ open, onClose }) {
@@ -217,7 +221,7 @@ export function Shop({ open, onClose }) {
 
 function ShopCard({ item, stats, feedback, onBuy, onEquip, onUnequip }) {
   // Ивентовое оформление и отметка ленты — только пока ивент идёт.
-  const isHw = item.event === 'halloween' && halloweenActive();
+  const isHw = Boolean(item.event) && eventActive(item.event);
   const owned = item.isDefault || (stats.inventory || []).includes(item.id);
   const curTheme = stats.prefs?.theme === 'light' ? 'light' : 'dark';
   const active = item.isDefault
@@ -243,7 +247,7 @@ function ShopCard({ item, stats, feedback, onBuy, onEquip, onUnequip }) {
 
   return (
     <div className={`shop-card${active ? ' shop-card--active' : ''}${isHw ? ' shop-card--hw hw-frame' : ''}`}>
-      {isHw && <HwBadge className="shop-card__hw-badge" till={!owned} />}
+      {isHw && <EventBadge eventId={item.event} className="shop-card__hw-badge" till={!owned} />}
       <div className={previewClasses.join(' ')} style={previewStyle}>
         {item.category === 'cells' && !item.isDefault && (
           <span className="shop-card__preview-letter">А</span>
@@ -311,10 +315,10 @@ function ShopCard({ item, stats, feedback, onBuy, onEquip, onUnequip }) {
             Применить
           </button>
         ) : isHw ? (
-          // Не продаётся — выдаётся лентой «Ночи тыкв» на этой отметке.
-          <span className="shop-card__hw-need" title="Награда ленты «Ночи тыкв»">
-            <PumpkinIcon />
-            <span>{hwStepFor(item.id)?.need} · лента</span>
+          // Не продаётся — выдаётся лентой ивента на этой отметке.
+          <span className="shop-card__hw-need" title={`Награда ленты «${getEvent(item.event)?.title}»`}>
+            <CurrencyIcon eventId={item.event} />
+            <span>{stepFor(getEvent(item.event), item.id)?.need} · лента</span>
           </span>
         ) : (
           <button

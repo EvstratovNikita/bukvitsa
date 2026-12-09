@@ -31,9 +31,10 @@ import { SideMenu } from './components/Menu/Menu.jsx';
 import { Shop } from './components/Shop/Shop.jsx';
 import { AuthModal } from './components/Auth/Auth.jsx';
 import { StartMenu } from './components/StartMenu/StartMenu.jsx';
-import { HalloweenModal } from './components/Halloween/HalloweenModal.jsx';
-import { PumpkinBadge, RiddleCard } from './components/Halloween/HalloweenGame.jsx';
-import { halloweenActive } from './lib/events.js';
+import { EventModal } from './components/Event/EventModal.jsx';
+import { CurrencyBadge, RiddleCard } from './components/Event/EventGame.jsx';
+import { activeEvent } from './lib/events.js';
+import { getEvent } from './data/events/index.js';
 import { isVk } from './lib/platform.js';
 import { GAME_STATUS } from './constants/game.js';
 import { GameProvider, useGameContext } from './context/GameContext.jsx';
@@ -102,22 +103,31 @@ function GameShell() {
     if (dailyInProgress) { setDailyLeaveTo('modes'); setDailyLeaveOpen(true); }
     else setModesOpen(true);
   }, [dailyInProgress]);
-  // Ивент «Ночь тыкв»: окно с тропой и вход в «Загадки ночи». Из Слова дня
-  // в загадки — через то же подтверждение (сегодняшнее слово сгорит).
+  // Идущий ивент (Хэллоуин, Новый год): окно с лентой и вход в его режим.
+  // Из Слова дня в загадки — через то же подтверждение (сегодняшнее слово сгорит).
   const [hwOpen, setHwOpen] = useState(false);
-  const hwOn = halloweenActive();
-  const playHalloween = () => {
+  const evDef = getEvent(activeEvent()?.id);
+  const hwOn = Boolean(evDef);
+  // На <html>: цвета ивента нужны и окнам, и главному меню.
+  useEffect(() => {
+    if (evDef) document.documentElement.dataset.event = evDef.id;
+    else delete document.documentElement.dataset.event;
+  }, [evDef]);
+  const [leaveIce, setLeaveIce] = useState(false);
+  const playEvent = (ice = false) => {
     setHwOpen(false);
     setModesOpen(false);
-    if (dailyInProgress) { setDailyLeaveTo('halloween'); setDailyLeaveOpen(true); return; }
-    if (startEvent?.()) setHomeOpen(false);
+    if (dailyInProgress) { setDailyLeaveTo('event'); setLeaveIce(ice); setDailyLeaveOpen(true); return; }
+    if (startEvent?.({ ice })) setHomeOpen(false);
   };
+  const playHalloween = () => playEvent(false);
+  const playIce = evDef?.ice ? () => playEvent(true) : undefined;
   const confirmDailyLeave = () => {
     setDailyLeaveOpen(false);
-    if (dailyLeaveTo === 'halloween') {
+    if (dailyLeaveTo === 'event') {
       // Без exitDailyMode: он списал бы энергию за обычную партию, которую
       // игрок не увидит. startEvent сам пометит день пропущенным.
-      if (startEvent?.()) setHomeOpen(false);
+      if (startEvent?.({ ice: leaveIce })) setHomeOpen(false);
       return;
     }
     leaveDailyMode?.();
@@ -185,7 +195,7 @@ function GameShell() {
     const t = setTimeout(() => setPetCovers(true), 360);
     return () => clearTimeout(t);
   }, [petOpen, homeOpen]);
-  const appClass = `app${homeOpen ? ' app--home' : ''}${petCovers && petOpen ? ' app--pet' : ''}${eventId === 'halloween' ? ' app--hw' : ''}`;
+  const appClass = `app${homeOpen ? ' app--home' : ''}${petCovers && petOpen ? ' app--pet' : ''}${eventId ? ' app--hw' : ''}`;
 
   return (
     <div className={appClass}>
@@ -198,12 +208,12 @@ function GameShell() {
       <div className="topbar">
         <Coins />
         {gameMode === 'daily' ? <DailyBadge />
-          : eventId === 'halloween' ? <PumpkinBadge onClick={() => setHwOpen(true)} />
+          : eventId ? <CurrencyBadge eventId={eventId} onClick={() => setHwOpen(true)} />
           : <EnergyBadge />}
         <HintButton />
       </div>
       <main className="main" data-tour="board">
-        {eventId === 'halloween' && <RiddleCard />}
+        {eventId && <RiddleCard />}
         <Board />
         <GameEnd />
       </main>
@@ -223,7 +233,8 @@ function GameShell() {
           onOpenHelp={nav.help}
           onOpenSettings={nav.settings}
           onOpenFeedback={nav.feedback}
-          onOpenHalloween={hwOn ? nav.hw : undefined}
+          eventDef={evDef}
+          onOpenEvent={hwOn ? nav.hw : undefined}
         />
       )}
       {tourOn && <Tour onDone={() => { setTourOn(false); setPref?.('tourDone', true); }} />}
@@ -259,12 +270,16 @@ function GameShell() {
         open={modesOpen}
         onClose={() => setModesOpen(false)}
         onPicked={closeHome}
-        onPlayHalloween={hwOn ? playHalloween : undefined}
+        eventDef={evDef}
+        onPlayEvent={hwOn ? playHalloween : undefined}
+        onPlayIce={playIce}
       />
-      <HalloweenModal
+      <EventModal
+        def={evDef}
         open={hwOpen && hwOn}
         onClose={() => setHwOpen(false)}
         onPlay={playHalloween}
+        onPlayIce={playIce}
         onOpenAchievements={() => { setHwOpen(false); setAchOpen(true); }}
       />
 
@@ -298,7 +313,7 @@ function GameShell() {
           </div>
         </div>
       </Modal>
-      <EnergyModal onOpenModes={openModes} onPlayHalloween={hwOn ? playHalloween : undefined} />
+      <EnergyModal onOpenModes={openModes} eventDef={evDef} onPlayEvent={hwOn ? playHalloween : undefined} />
 
       <Modal open={statsOpen} onClose={() => setStatsOpen(false)} title="Статистика">
         <Stats stats={stats} />
