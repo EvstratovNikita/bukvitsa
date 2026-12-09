@@ -64,7 +64,7 @@ test('лента: все предметы существуют, ивентовы
   }
   // Каждый ивентовый наряд есть на ленте — иначе его не получить.
   const refs = new Set(HW_ITEMS.map((e) => e.ref));
-  for (const d of PET_DECORATIONS.filter((x) => x.event)) assert.ok(refs.has(d.id), d.id);
+  for (const d of PET_DECORATIONS.filter((x) => x.event === 'halloween')) assert.ok(refs.has(d.id), d.id);
   // Отметки строго растут, главная награда — последняя.
   HW_TRACK.forEach((st, i) => i && assert.ok(st.need > HW_TRACK[i - 1].need, st.id));
   assert.ok(HW_TRACK[HW_TRACK.length - 1].grand);

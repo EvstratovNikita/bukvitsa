@@ -58,7 +58,14 @@ const RAW_DECORATIONS = [
   { id: 'hw-witchhat',   slot: 'head',   icon: '🧙', name: 'Шляпа ведьмы',        desc: 'Главная награда «Ночи тыкв»', bonusCoins: 3, event: 'halloween' },
   { id: 'hw-batglasses', slot: 'eyes',   icon: '🦇', name: 'Очки «Летучие мыши»', desc: 'Видят в самой тёмной ночи',    bonusCoins: 2, event: 'halloween' },
   { id: 'hw-pumpkin',    slot: 'brooch', icon: '🎃', name: 'Брошь «Тыквочка»',    desc: 'Светится изнутри, как фонарь', bonusCoins: 1, event: 'halloween' },
-  { id: 'hw-lantern',    slot: 'wing',   icon: '🏮', name: 'Ведьмин фонарик',     desc: 'Огонёк в ночь Хэллоуина',      bonusCoins: 2, event: 'halloween' }
+  { id: 'hw-lantern',    slot: 'wing',   icon: '🏮', name: 'Ведьмин фонарик',     desc: 'Огонёк в ночь Хэллоуина',      bonusCoins: 2, event: 'halloween' },
+
+  // ---------- НОВЫЙ ГОД 2027 (зимний ивент) ----------
+  // Тоже только с ленты наград (data/events/winter.js).
+  { id: 'w-ushanka', slot: 'head',   icon: '🧢', name: 'Шапка-ушанка',      desc: 'Главная награда зимнего ивента', bonusCoins: 3, event: 'winter' },
+  { id: 'w-scarf',   slot: 'brooch', icon: '🧣', name: 'Полосатый шарф',    desc: 'Связан к самым морозам',         bonusCoins: 2, event: 'winter' },
+  { id: 'w-mitten',  slot: 'wing',   icon: '🧤', name: 'Варежка на крыло',  desc: 'Тёплая, с вышитой снежинкой',    bonusCoins: 1, event: 'winter' },
+  { id: 'w-garland', slot: 'wing',   icon: '✨', name: 'Огоньки гирлянды',  desc: 'Мигают, как на праздничной ели', bonusCoins: 2, event: 'winter' }
 ];
 
 export const PET_DECORATIONS = RAW_DECORATIONS.map((x) => (x.price ? { ...x, price: petPrice(x.price) } : x));

@@ -1,6 +1,7 @@
 import { isEmbedded } from '../lib/platform.js';
 import { eventActive } from '../lib/events.js';
 import { HW_TRACK } from './halloween.js';
+import { W_TRACK } from './events/winter.js';
 
 // Achievements catalog. Each entry is a pure descriptor — no state, no
 // mutation — so the same array drives both the listing UI and the
@@ -64,7 +65,8 @@ export const ACHIEVEMENT_CATEGORIES = [
   { id: 'words',   label: 'Слова'    },
   { id: 'shop',    label: 'Покупки'  },
   { id: 'pet',     label: 'Питомец'  },
-  { id: 'halloween', label: 'Хэллоуин', event: 'halloween' }
+  { id: 'halloween', label: 'Хэллоуин', event: 'halloween' },
+  { id: 'winter', label: 'Новый год', event: 'winter' }
 ];
 
 // Ивент «Ночь тыкв»: сколько ивентовых нарядов сейчас на Букле.
@@ -73,6 +75,9 @@ const hwWornCount = (s) => Object.values(s.pet?.equipped || {}).filter((id) => H
 const hw = (s) => s.halloween || {};
 // Сколько ступеней ленты наград пройдено (по заработанным тыквам).
 const hwStepsDone = (s) => HW_TRACK.filter((st) => (hw(s).earned || 0) >= st.need).length;
+// Новогодний ивент.
+const wn = (s) => s.winter || {};
+const wStepsDone = (s) => W_TRACK.filter((st) => (wn(s).earned || 0) >= st.need).length;
 
 export const ACHIEVEMENTS = [
   // ============ СЛОВА ============
@@ -316,6 +321,43 @@ export const ACHIEVEMENTS = [
     desc: 'Пройди всю ленту наград «Ночи тыкв»',
     check: (s) => hwStepsDone(s) >= HW_TRACK.length,
     progress: (s) => ({ current: hwStepsDone(s), target: HW_TRACK.length })
+  },
+
+  // ============ НОВЫЙ ГОД 2027 (зимний ивент) ============
+  {
+    id: 'w_first', category: 'winter', tier: 'easy', icon: '❄️', reward: 10,
+    title: 'Первая снежинка',
+    desc: 'Разгадай первую зимнюю загадку',
+    check: (s) => (wn(s).solved || 0) >= 1,
+    progress: (s) => ({ current: Math.min(1, wn(s).solved || 0), target: 1 })
+  },
+  {
+    id: 'w_seer', category: 'winter', tier: 'easy', icon: '🔭', reward: 30,
+    title: 'Зоркий глаз',
+    desc: 'Разгадай зимнюю загадку с первой попытки',
+    check: (s) => (wn(s).firstTry || 0) >= 1,
+    progress: (s) => ({ current: Math.min(1, wn(s).firstTry || 0), target: 1 })
+  },
+  {
+    id: 'w_solver', category: 'winter', tier: 'hard', icon: '⛄', reward: 40,
+    title: 'Снежный знаток',
+    desc: 'Разгадай 15 зимних загадок',
+    check: (s) => (wn(s).solved || 0) >= 15,
+    progress: (s) => ({ current: Math.min(15, wn(s).solved || 0), target: 15 })
+  },
+  {
+    id: 'w_ice', category: 'winter', tier: 'hard', icon: '🧊', reward: 40,
+    title: 'Быстрее льда',
+    desc: 'Выиграй 3 ледяные гонки',
+    check: (s) => (wn(s).iceWins || 0) >= 3,
+    progress: (s) => ({ current: Math.min(3, wn(s).iceWins || 0), target: 3 })
+  },
+  {
+    id: 'w_path', category: 'winter', tier: 'hard', icon: '👑', reward: 100,
+    title: 'Повелитель зимы',
+    desc: 'Пройди всю зимнюю ленту наград',
+    check: (s) => wStepsDone(s) >= W_TRACK.length,
+    progress: (s) => ({ current: wStepsDone(s), target: W_TRACK.length })
   }
   // Достижения «Друзья» (invite_1, invite_5) убраны вместе с приглашениями:
   // на Яндексе нет входа через Google/email, засчитать приглашение нечем —

@@ -464,7 +464,96 @@ const HW_FIELD = enc(`<svg xmlns='http://www.w3.org/2000/svg' width='340' height
   </g>
 </svg>`);
 
+// ---------- Новый год 2027 ----------
+// Плитки зимних фонов: снежинки, ёлки и звёзды у краёв, центр пустой —
+// поле и клавиатура остаются читаемыми. Без фильтров и анимаций.
+const W_FLAKE = "<g id='wf' stroke-linecap='round' fill='none'><path d='M0 -9 V9 M-7.8 -4.5 L7.8 4.5 M-7.8 4.5 L7.8 -4.5 M0 -5.5 L-2.4 -7.8 M0 -5.5 L2.4 -7.8 M0 5.5 L-2.4 7.8 M0 5.5 L2.4 7.8'/></g>";
+const W_FIR = "<g id='wt'><path d='M0 -34 L12 -18 H6 L17 -5 H8 L20 8 H-20 L-8 -5 H-17 L-6 -18 H-12 Z'/><path d='M0 -34 L12 -18 H6 L3 -21 Z M-6 -18 L3 -10 L17 -5 H8 Z M-8 -5 L2 3 L20 8 Z' fill='#ffffff' opacity='0.8'/></g>";
+const W_DARK = enc(`<svg xmlns='http://www.w3.org/2000/svg' width='340' height='340'>
+  <defs>${W_FLAKE}${W_FIR}</defs>
+  <g fill='#ffffff'>
+    <circle cx='22' cy='30' r='1.3'/><circle cx='96' cy='14' r='1'/><circle cx='170' cy='40' r='1.4'/>
+    <circle cx='250' cy='18' r='1.1'/><circle cx='318' cy='52' r='1.3'/><circle cx='40' cy='130' r='0.9'/>
+    <circle cx='300' cy='150' r='1'/><circle cx='130' cy='300' r='1.1'/><circle cx='220' cy='270' r='0.9'/>
+  </g>
+  <path d='M300 70 a18 18 0 1 0 14 30 a14 14 0 1 1 -14 -30 Z' fill='#e9f3ff' opacity='0.85'/>
+  <g stroke='#cfe6ff' stroke-width='1.6' opacity='0.55'>
+    <use href='#wf' transform='translate(60 70) scale(1.1)'/>
+    <use href='#wf' transform='translate(200 110) scale(0.8)'/>
+    <use href='#wf' transform='translate(310 230) scale(1.2)'/>
+    <use href='#wf' transform='translate(30 230) scale(0.7)'/>
+    <use href='#wf' transform='translate(170 210) scale(0.6)'/>
+  </g>
+  <g fill='#1f5a54' opacity='0.75'>
+    <use href='#wt' transform='translate(40 326) scale(0.9)'/>
+    <use href='#wt' transform='translate(80 334) scale(0.6)'/>
+    <use href='#wt' transform='translate(290 330) scale(0.75)'/>
+  </g>
+</svg>`);
+
+const W_LIGHT = enc(`<svg xmlns='http://www.w3.org/2000/svg' width='340' height='340'>
+  <defs>${W_FLAKE}${W_FIR}</defs>
+  <g stroke='#7fb2e0' stroke-width='1.6' opacity='0.6'>
+    <use href='#wf' transform='translate(46 52) scale(1.2)'/>
+    <use href='#wf' transform='translate(176 28) scale(0.7)'/>
+    <use href='#wf' transform='translate(300 80) scale(1)'/>
+    <use href='#wf' transform='translate(26 200) scale(0.8)'/>
+    <use href='#wf' transform='translate(318 210) scale(0.7)'/>
+    <use href='#wf' transform='translate(200 180) scale(0.55)'/>
+  </g>
+  <g fill='#3f8f6a' opacity='0.6'>
+    <use href='#wt' transform='translate(36 324) scale(0.85)'/>
+    <use href='#wt' transform='translate(300 328) scale(0.95)'/>
+    <use href='#wt' transform='translate(266 336) scale(0.6)'/>
+  </g>
+  <g fill='#ff7a7a' opacity='0.7'><circle cx='30' cy='312' r='2'/><circle cx='306' cy='318' r='2'/></g>
+  <g fill='#ffc94a' opacity='0.8'><circle cx='44' cy='300' r='2'/><circle cx='294' cy='302' r='2'/></g>
+</svg>`);
+
 export const SHOP_ITEMS = [
+  // ---------- Новый год 2027 ----------
+  // Как и хэллоуинские: только с ленты наград, после ивента остаются у того,
+  // кто получил.
+  {
+    id: 'bg-w-starry',
+    category: 'background',
+    theme: 'dark',
+    event: 'winter',
+    name: 'Звёздная зима',
+    desc: 'Морозная ночь, месяц и снежинки над ёлками',
+    payload: {
+      gradient: [
+        W_DARK,
+        'radial-gradient(700px 300px at 50% -5%, rgba(120, 255, 210, 0.14), transparent 70%)',
+        'radial-gradient(900px 520px at 50% 115%, rgba(140, 190, 255, 0.2), transparent 70%)',
+        'linear-gradient(180deg, #0a1638 0%, #12285a 55%, #1b3a74 100%)'
+      ].join(', '),
+      previewSize: '210px 210px, auto, auto, auto'
+    }
+  },
+  {
+    id: 'bg-w-morning',
+    category: 'background',
+    theme: 'light',
+    event: 'winter',
+    name: 'Зимнее утро',
+    desc: 'Розовый рассвет, иней и заснеженные ёлки',
+    payload: {
+      gradient: [
+        W_LIGHT,
+        'radial-gradient(1200px 360px at 50% 116%, rgba(255, 255, 255, 0.85), transparent 70%)',
+        'linear-gradient(180deg, #dcebfb 0%, #eef3fb 50%, #fbe6ea 100%)'
+      ].join(', '),
+      previewSize: '210px 210px, auto, auto'
+    }
+  },
+  {
+    id: 'cells-w-frost',
+    category: 'cells',
+    event: 'winter',
+    name: 'Иней',
+    desc: 'Буквы не на месте — ледяные, верные — хвойные с инеем'
+  },
   // ---------- Хэллоуин 2026 ----------
   // event — ивентовый товар: продаётся только за тыквы и только во время
   // ивента (цены — data/halloween.js), купленный остаётся навсегда и после
