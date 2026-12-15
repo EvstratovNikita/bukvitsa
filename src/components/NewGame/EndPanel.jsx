@@ -4,7 +4,7 @@ import { plural } from '../../utils/plural.js';
 import { useGameContext } from '../../context/GameContext.jsx';
 import { BoltIcon, CoinIcon, PlayIcon, RefreshIcon, ShareIcon } from '../icons/Icon.jsx';
 import { SHARE_BASE_URL, buildWordleShareText, lastShareError, share } from '../../lib/share.js';
-import { getDailyNumber } from '../../data/dailyWord.js';
+import { getDailyDateOf, getDailyNumber } from '../../data/dailyWord.js';
 import { rewardedAdsAvailable } from '../../lib/ads.js';
 import { HwRoundResult } from '../Halloween/HalloweenGame.jsx';
 import { tr, isEn } from '../../lib/lang.js';
@@ -41,7 +41,7 @@ export function EndPanel() {
   // Daily wins do NOT show the ×2 ad button — the doubled reward is built
   // into the daily payout already.
   const canDouble = !isDaily && isWin && lastEarned > 0 && !doubledLastWin && (adsDoubleLeft ?? 0) > 0 && rewardedAdsAvailable();
-  const dayN = getDailyNumber();
+  const dayN = getDailyNumber(getDailyDateOf(solution));
   // Цель на виду: сколько партий осталось до Букли. Питомец — главная фишка,
   // и новичок должен видеть, что до неё рукой подать.
   const played = stats?.played || 0;

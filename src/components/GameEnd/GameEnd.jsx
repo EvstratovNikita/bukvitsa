@@ -3,7 +3,7 @@ import { GAME_STATUS, MAX_ATTEMPTS } from '../../constants/game.js';
 import { useGameContext } from '../../context/GameContext.jsx';
 import { BoltIcon, CloseIcon, CoinIcon, CrownIcon, PlayIcon, RefreshIcon, SadIcon, ShareIcon } from '../icons/Icon.jsx';
 import { SHARE_BASE_URL, buildWordleShareText, lastShareError, share } from '../../lib/share.js';
-import { getDailyNumber } from '../../data/dailyWord.js';
+import { getDailyDateOf, getDailyNumber } from '../../data/dailyWord.js';
 import { rewardedAdsAvailable } from '../../lib/ads.js';
 import { HwRoundResult } from '../Halloween/HalloweenGame.jsx';
 import { tr } from '../../lib/lang.js';
@@ -94,7 +94,7 @@ export function GameEnd() {
       evaluations || [],
       isWin ? attempts : 0,
       MAX_ATTEMPTS,
-      isDaily ? getDailyNumber() : null,
+      isDaily ? getDailyNumber(getDailyDateOf(solution)) : null,
       url
     );
     // На vk.com окно VK шлёт только ссылку — сетка уходит в буфер, и

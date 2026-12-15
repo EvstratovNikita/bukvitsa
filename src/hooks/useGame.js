@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ANIM, GAME_STATUS, HINT_COST, LETTER_STATUS, MAX_ATTEMPTS, STORAGE_KEYS, petXpForWin, rewardFor } from '../constants/game.js';
-import { getDailyKey, getDailyNumber, getDailyWord } from '../data/dailyWord.js';
+import { getDailyDateOf, getDailyKey, getDailyNumber, getDailyWord } from '../data/dailyWord.js';
 import { showRewardedAd, showInterstitial, rewardedFailText } from '../lib/ads.js';
 import { isPlaygama, isVk } from '../lib/platform.js';
 import { playSfx } from '../lib/sound.js';
@@ -371,16 +371,18 @@ export function useGame() {
   const maybeInterstitial = useCallback(() => {
     // Never show an interstitial before the player has finished at least one
     // game — no ads ahead of the first round of actual gameplay.
-    // На Playgama счётчиков нет: игра только отмечает паузу (требование Bridge).
-    if (!isPlaygama) {
-      if (sessionGamesRef.current < 1) return Promise.resolve(false);
-      adTransitionRef.current += 1;
-      if (adTransitionRef.current % INTERSTITIAL_EVERY !== 0) return Promise.resolve(false);
-    }
+    if (sessionGamesRef.current < 1) return Promise.resolve(false);
+    adTransitionRef.current += 1;
+    if (adTransitionRef.current % INTERSTITIAL_EVERY !== 0) return Promise.resolve(false);
     return Promise.race([
       showInterstitial().catch(() => false),
       new Promise((r) => setTimeout(() => r(false), AD_WAIT_MAX_MS))
-    ]);
+    ]).then((shown) => {
+      // Bridge пропускает показ раньше минуты после прошлого. Тогда пробуем на
+      // следующем же переходе, а не ждём ещё два. Своего таймера здесь нет.
+      if (isPlaygama && !shown) adTransitionRef.current -= 1;
+      return shown;
+    });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Tell Yandex when active play starts/stops (pause sound/ads correctly).
@@ -491,8 +493,8 @@ export function useGame() {
           const total = base * 2;
           stats.addCoins(total);
           stats.recordDailyResult({
-            key: getDailyKey(),
-            dayN: getDailyNumber(),
+            key: getDailyKey(getDailyDateOf(solution)),
+            dayN: getDailyNumber(getDailyDateOf(solution)),
             won: true,
             attempts: nextGuesses.length,
             evaluations: nextEvals,
@@ -570,8 +572,8 @@ export function useGame() {
         sessionGamesRef.current += 1;
         if (gameMode === 'daily') {
           stats.recordDailyResult({
-            key: getDailyKey(),
-            dayN: getDailyNumber(),
+            key: getDailyKey(getDailyDateOf(solution)),
+            dayN: getDailyNumber(getDailyDateOf(solution)),
             won: false,
             attempts: nextGuesses.length,
             evaluations: nextEvals,
@@ -885,19 +887,52 @@ export function useGame() {
     setTimeout(() => { startingRef.current = false; }, 0);
   }, [wordLength, solution, status, guesses.length, stats, gameMode, applyGameLength, stashCurrentRound]);
 
+  // Чистое поле с сегодняшним Словом дня.
+  const startTodaysDaily = useCallback(() => {
+    gameStartRef.current = Date.now();
+    setWordLength(5);
+    setSolution(getDailyWord());
+    setGuesses([]);
+    setEvaluations([]);
+    setCurrent('');
+    setStatus(GAME_STATUS.PLAYING);
+    setHints(Array(5).fill(null));
+    setRevealRow(-1);
+    isLocked.current = false;
+  }, []);
+
+  // Вернулся во вкладку, открытую со вчера: на поле вчерашнее слово, а у всех уже
+  // новое. Меняем сразу — перезагрузка делает то же самое. Если полночь застала
+  // игрока прямо за доской, слово не отбираем: доиграет под своим номером.
+  useEffect(() => {
+    if (gameMode !== 'daily' || status !== GAME_STATUS.PLAYING) return undefined;
+    const onShow = () => {
+      if (document.visibilityState === 'visible' && solution && solution !== getDailyWord()) startTodaysDaily();
+    };
+    document.addEventListener('visibilitychange', onShow);
+    window.addEventListener('pageshow', onShow);
+    return () => {
+      document.removeEventListener('visibilitychange', onShow);
+      window.removeEventListener('pageshow', onShow);
+    };
+  }, [gameMode, status, solution, startTodaysDaily]);
+
   // Leave daily mode → restore a stashed normal puzzle if present, else
   // spend 1 energy and start a fresh normal round. If energy is empty,
   // pop the modal and leave the board cleared so reset can take over.
   const exitDailyMode = useCallback(() => {
     if (gameMode !== 'daily' || startingRef.current) return;
     startingRef.current = true;
-    setGameMode('normal');
+    // Доиграл вчерашнее слово после смены дня — следующим идёт сегодняшнее.
+    const todayNext = stats.stats.daily?.lastPlayedKey !== getDailyKey() && !dailySkipped();
+    if (!todayNext) setGameMode('normal');
     // Снимаем с полки сразу: недоигранную вернём, доигранную helper выбросит.
-    const backup = takeNormalBackup();
+    const backup = todayNext ? null : takeNormalBackup();
 
     // The board is full of the daily result — play the flip-close animation
     // before swapping in the next puzzle, mirroring the "Новая игра" reset.
     const applyNext = () => {
+      if (todayNext) { startTodaysDaily(); return; }
       if (backup) {
         const restoreLen = (backup.wordLength === 4 || backup.wordLength === 6) ? backup.wordLength : 5;
         setWordLength(restoreLen);
@@ -943,7 +978,7 @@ export function useGame() {
         startingRef.current = false;
       }, ANIM.CLEAR_TOTAL_MS);
     });
-  }, [gameMode, stats, wordLength, maybeInterstitial]);
+  }, [gameMode, stats, wordLength, maybeInterstitial, startTodaysDaily]);
 
   // Осознанный выход из Слова дня на полпути (игрок полез в доп. режимы).
   // Помечаем день пропущенным и уходим обычным путём выхода.

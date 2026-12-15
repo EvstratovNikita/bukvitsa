@@ -1,11 +1,13 @@
-import { getDailyNumber } from '../../data/dailyWord.js';
+import { useGameContext } from '../../context/GameContext.jsx';
+import { getDailyDateOf, getDailyNumber } from '../../data/dailyWord.js';
 import { tr } from '../../lib/lang.js';
 import { Emoji } from '../icons/GameIcon.jsx';
 
 // Read-only green pill that swaps in for the energy badge while the player
 // is on the daily word. Tells them which puzzle # they're on; no click.
 export function DailyBadge() {
-  const dayN = getDailyNumber();
+  const { solution } = useGameContext();
+  const dayN = getDailyNumber(getDailyDateOf(solution));
   return (
     <div
       className="daily-badge"

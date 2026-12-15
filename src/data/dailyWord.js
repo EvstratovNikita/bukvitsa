@@ -57,3 +57,14 @@ export function getDailyWord(date = new Date()) {
   const order = getPermuted();
   return order[(n - 1) % order.length];
 }
+
+// День, которому принадлежит слово на доске. Вкладку могут не закрывать сутками:
+// тогда на поле ещё вчерашнее слово, и номер с ключом нужны вчерашние, а не
+// сегодняшние. Не нашли за неделю — считаем сегодняшним.
+export function getDailyDateOf(word, now = new Date()) {
+  for (let back = 0; back < 7; back++) {
+    const date = new Date(now.getTime() - back * 86400000);
+    if (getDailyWord(date) === word) return date;
+  }
+  return now;
+}
