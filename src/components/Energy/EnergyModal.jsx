@@ -70,8 +70,9 @@ export function EnergyModal({ onOpenModes, onPlayHalloween }) {
   // Плюс случай, когда партия идёт, но игрок упёрся в энергию на переходе в
   // режим 5 букв: после пополнения ведём туда, куда он и шёл.
   // В загадках ночи энергия не нужна — пополнение ничего не запускает, только
-  // переход в режим 5 букв (pendingLength).
-  const needsStart = Boolean(pendingLength) || (gameMode !== 'halloween' && (!solution || status !== 'playing'));
+  // переход в режим 5 букв (pendingLength). После Слова дня тоже: дальше ведёт
+  // его кнопка, а старт отсюда не выходил из режима и списывал энергию дважды.
+  const needsStart = Boolean(pendingLength) || (gameMode !== 'halloween' && gameMode !== 'daily' && (!solution || status !== 'playing'));
 
   const flash = (type, text, ms = 1600) => {
     setFeedback({ type, text });

@@ -1,6 +1,7 @@
 // Английский пакет слов (scripts/gen-en-words.mjs). Правила те же, что у
 // русского: уровни сложности, допустимые догадки, Слово дня из 5 букв.
 import { ANSWERS, GUESSES } from './words.js';
+import { DAILY_ORDER } from './daily.js';
 
 const list = (s) => (s ? s.split(' ') : []);
 const TIERS = {};
@@ -21,7 +22,8 @@ export const PACK = {
   letter: /^[a-z]$/i,
   pool: (len) => POOLS[len] || POOLS[5],
   // Слово дня — без редких слов: его играют все, и оно должно быть честным.
-  dailyPool: [...list(ANSWERS[5].easy), ...list(ANSWERS[5].medium)],
+  // Готовый порядок по дням, от списка ответов не зависит (en/daily.js).
+  dailyOrder: DAILY_ORDER,
   isGuess: (n, len) => Boolean(GUESS_SETS[len]?.has(n) || ANSWER_SETS[len]?.has(n)),
   tier: (word, len = word.length) => {
     const t = TIERS[len];

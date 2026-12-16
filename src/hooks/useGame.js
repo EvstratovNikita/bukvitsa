@@ -825,7 +825,8 @@ export function useGame() {
       // Партию, из которой игрок уходил, тоже кладём на полку — иначе она
       // потерялась бы при дозаправке.
       stashCurrentRound();
-      if (gameMode === 'halloween') setGameMode('normal');
+      // Любой особый режим (загадки, Слово дня) здесь заканчивается.
+      if (gameMode !== 'normal') setGameMode('normal');
       applyGameLength(pendingLength);
       return true;
     }

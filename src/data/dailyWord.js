@@ -31,8 +31,17 @@ function lcgShuffle(arr, seed) {
 }
 
 // Порядок считаем один раз и не при импорте: пакет языка грузится позже.
+// Английский порядок уже готов (en/daily.js), русский считается из списка.
 let permuted = null;
-const getPermuted = () => (permuted ||= lcgShuffle(getPack().dailyPool, 0xBE110A));
+let permutedOf = null;
+function getPermuted() {
+  const pack = getPack();
+  if (permutedOf !== pack) {
+    permuted = pack.dailyOrder || lcgShuffle(pack.dailyPool, 0xBE110A);
+    permutedOf = pack;
+  }
+  return permuted;
+}
 
 // Moscow-calendar 'YYYY-MM-DD' for "have they played today?" comparisons.
 // Same value for every player at any given instant.

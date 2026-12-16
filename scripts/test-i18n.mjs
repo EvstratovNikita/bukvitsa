@@ -61,12 +61,12 @@ await loadPack('en');
   assert.ok(!p.pool(5).includes('tests'), 'формы слов не загадываются');
   assert.ok(!p.pool(5).includes('hobbit') && !p.pool(6).includes('hobbit'), 'товарные знаки не загадываются');
   assert.equal(getDailyKey(new Date('2026-11-04T21:30:00Z')), '2026-11-04', 'английский день — по UTC');
-  const days = new Set();
-  for (let i = 0; i < 365; i++) days.add(getDailyWordFresh(i));
-  assert.ok(days.size >= 360, 'Слово дня повторяется в течение года');
-}
-function getDailyWordFresh(i) {
-  const order = lcgShuffle(getPack().dailyPool, 0xBE110A);
-  return order[i % order.length];
+  // Порядок заморожен: правка списка слов не должна менять уже выпущенные дни.
+  const order = p.dailyOrder;
+  assert.deepEqual([40, 41, 42, 43, 44].map((n) => getDailyWord(new Date(Date.UTC(2026, 10, 3 + n, 12)))),
+    ['awful', 'fluid', 'shelf', 'honey', 'batch']);
+  assert.ok(order.length >= 1732, 'из порядка Слова дня пропали слова');
+  assert.equal(new Set(order).size, order.length, 'Слово дня повторяется');
+  for (const w of order) assert.ok(w.length === 5 && isValidWord(w, 5), `Слово дня не принимается как догадка: ${w}`);
 }
 console.log('OK — языковые пакеты');
