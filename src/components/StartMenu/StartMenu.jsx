@@ -16,6 +16,8 @@ import {
 } from '../icons/Icon.jsx';
 import { isEn, tr } from '../../lib/lang.js';
 import { GameIcon } from '../icons/GameIcon.jsx';
+import { pgCanLogin, pgIsAuthorized, pgPlayerName } from '../../lib/playgama.js';
+import { usePlaygamaLogin } from '../Notify/LoginAsk.jsx';
 
 // Главное меню — стартовый экран игры в VK (правила площадки, п. 4.2.10:
 // «полноценное стартовое меню» и «возможность вернуться в главное меню в любой
@@ -102,7 +104,14 @@ function StartMenuView({
   const petAlert = Boolean(petGiftReady) || (!hatched && (stats.played || 0) >= PET_UNLOCK_GAMES);
   // Значок «Достижений» — сколько наград ждут кнопки «Забрать».
   const achCount = unclaimedAchievementIds(stats).length;
-  const firstName = player?.name ? player.name.split(' ')[0] : '';
+  // Playgama требует видимую постоянную кнопку входа (sdk/api/player): гостю
+  // она стоит под приветствием, после входа на её месте имя из аккаунта.
+  const pgLogin = usePlaygamaLogin();
+  const [, setAuthTick] = useState(0);
+  const showSignIn = isPlaygama && pgCanLogin() && !pgIsAuthorized();
+  const onSignIn = async () => { if (await pgLogin.login()) setAuthTick((n) => n + 1); };
+  const shownName = player?.name || (isPlaygama ? pgPlayerName() : '');
+  const firstName = shownName ? shownName.split(' ')[0] : '';
 
   const onInvite = async () => {
     const r = await inviteFriends();
@@ -141,6 +150,15 @@ function StartMenuView({
             <span className="home__hello-text">
               <span className="home__hello-hi">{tr('Привет,')}</span>
               <b className="home__hello-name">{firstName || tr('игрок')}</b>
+              {showSignIn && (
+                <button
+                  type="button"
+                  className="home__signin"
+                  onClick={onSignIn}
+                  onMouseDown={noSteal}
+                  disabled={pgLogin.busy}
+                >{tr('Войти')}</button>
+              )}
             </span>
           </div>
           {/* Ресурсы — кнопки, как в играх: монета ведёт в магазин, энергия
